@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Review English · 14 天</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#EAEEE7;
+    --surface:#FBFCF7;
+    --surface-2:#F2F5EE;
+    --ink:#16211C;
+    --muted:#5A6A61;
+    --rule:#C9D2C7;
+    --rule-soft:#DDE4D9;
+    --pine:#14483A;
+    --pine-2:#2C6B57;
+    --marker:#F3DE5E;
+    --marker-soft:rgba(243,222,94,.45);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","SimSun",serif;
+    --maxw:900px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.78;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(20,72,58,.035) 31px 32px),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--marker-soft)}
+
+  .progress{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(20,72,58,.1);z-index:60}
+  .progress__fill{height:100%;width:0;background:var(--pine);transition:width .3s ease}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---------- masthead ---------- */
+  .masthead{padding:84px 24px 44px}
+  .masthead__eyebrow{
+    margin:0 0 26px;font-size:12.5px;letter-spacing:.08em;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  }
+  .masthead__eyebrow span{display:inline-flex;align-items:center;gap:14px}
+  .masthead__eyebrow span + span::before{content:"";width:18px;height:1px;background:var(--rule)}
+  .masthead h1{
+    margin:0 0 22px;font-family:var(--serif);font-weight:500;
+    font-size:clamp(32px,5.6vw,52px);line-height:1.18;letter-spacing:-.015em;
+    max-width:17em;
+  }
+  .masthead h1 mark{background:linear-gradient(transparent 62%,var(--marker-soft) 62%);color:inherit;padding:0 2px}
+  .masthead__sub{
+    margin:0;max-width:34em;color:var(--ink);font-size:16.5px;
+  }
+  .masthead__sub em{font-family:var(--serif);font-style:italic;color:var(--pine)}
+  .meta{
+    margin:30px 0 0;display:flex;flex-wrap:wrap;gap:10px 0;
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  }
+  .meta div{
+    flex:1 1 120px;padding:12px 0;font-size:13.5px;color:var(--muted);
+  }
+  .meta div:last-child{flex:1.7 1 190px}
+  .meta div + div{border-left:1px solid var(--rule-soft);padding-left:18px}
+  .meta b{display:block;font-size:19px;color:var(--pine);font-family:var(--serif);font-weight:500}
+
+  /* ---------- nav ---------- */
+  .daynav{
+    position:sticky;top:0;z-index:40;background:rgba(234,238,231,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);
+    margin-top:26px;padding:9px 0;
+  }
+  .daynav__inner{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 24px;max-width:var(--maxw);margin:0 auto}
+  .daynav__inner::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:13px;
+    border:1px solid var(--rule);border-radius:999px;padding:4px 11px;
+    background:var(--surface);transition:color .15s,border-color .15s,background .15s;
+    display:inline-flex;gap:6px;align-items:center;
+  }
+  .chip b{font-family:var(--serif);font-weight:600;color:var(--pine);font-size:12.5px}
+  .chip:hover{border-color:var(--pine-2);color:var(--pine)}
+  .chip.is-done{background:var(--pine);border-color:var(--pine);color:#EAF1EC}
+  .chip.is-done b{color:#CBDCD2}
+  .chip.week-start{margin-left:12px}
+  .chip.week-start::before{content:"W2";font-size:10px;color:var(--muted);margin-right:4px;letter-spacing:.06em}
+  .chip.week-start.is-done::before{color:#CBDCD2}
+
+  /* ---------- day ---------- */
+  main{padding-bottom:20px}
+  .day{
+    padding:56px 0 46px;border-bottom:1px solid var(--rule);
+    scroll-margin-top:62px;
+  }
+  .day:last-of-type{border-bottom:none}
+  .day__head{display:grid;grid-template-columns:auto 1fr auto;gap:0 20px;align-items:start}
+  .day__num{
+    font-family:var(--serif);font-size:54px;line-height:.9;color:var(--pine);
+    opacity:.32;letter-spacing:-.03em;padding-top:4px;font-weight:500;
+  }
+  .day__kicker{margin:0 0 4px;font-size:12px;letter-spacing:.07em;color:var(--muted)}
+  .day__title{margin:0 0 8px;font-size:23px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+  .day__title span{font-family:var(--serif);font-weight:500;font-style:italic;color:var(--pine);font-size:21px}
+  .day__goal{margin:0;color:var(--muted);font-size:14.5px;max-width:36em}
+  .done{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--rule);border-radius:999px;padding:5px 11px;background:var(--surface);
+    cursor:pointer;user-select:none;white-space:nowrap;
+  }
+  .done input{appearance:none;width:13px;height:13px;border:1.5px solid var(--pine-2);border-radius:50%;margin:0;cursor:pointer;position:relative}
+  .done input:checked{background:var(--pine);border-color:var(--pine)}
+  .done input:checked::after{content:"";position:absolute;left:3px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+
+  /* time budget bar */
+  .budget{display:flex;margin:22px 0 0;height:26px;border-radius:3px;overflow:hidden;border:1px solid var(--rule)}
+  .budget div{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--pine);background:var(--surface-2);letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+  .budget div + div{border-left:1px solid var(--rule)}
+  .budget div:nth-child(2){background:rgba(20,72,58,.07)}
+  .budget div:nth-child(3){background:rgba(20,72,58,.12)}
+  .budget div:nth-child(4){background:rgba(20,72,58,.05)}
+
+  /* section headings */
+  .sec{margin-top:34px}
+  .sec__label{
+    margin:0 0 14px;font-size:12px;letter-spacing:.06em;color:var(--pine-2);
+    display:flex;align-items:center;gap:10px;
+  }
+  .sec__label::after{content:"";flex:1;height:1px;background:var(--rule-soft)}
+
+  /* vocab */
+  .ph{border-top:1px solid var(--rule-soft);padding:13px 0 12px;display:grid;grid-template-columns:1fr auto;gap:0 18px}
+  .ph:last-child{border-bottom:1px solid var(--rule-soft)}
+  .ph__en{font-family:var(--serif);font-size:18.5px;line-height:1.35;letter-spacing:-.005em}
+  .ph__en .pos{font-family:var(--sans);font-size:11px;color:var(--muted);margin-left:6px;font-style:normal;letter-spacing:.03em}
+  .ph__zh{font-size:14px;color:var(--pine-2);white-space:nowrap;padding-top:3px}
+  .ph__body{grid-column:1 / -1;margin:5px 0 0;font-size:14px;color:var(--muted);line-height:1.7}
+  .ph__body b{color:var(--ink);font-weight:600}
+  .ph__alt{grid-column:1 / -1;margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+  .ph__alt::before{content:"↳ ";color:var(--pine-2)}
+
+  /* quoted paragraph */
+  .src{
+    margin:0;padding:20px 22px;background:var(--surface);border-left:3px solid var(--pine);
+    font-family:var(--serif);font-size:18px;line-height:1.72;letter-spacing:.002em;
+  }
+  .src mark{background:linear-gradient(transparent 58%,var(--marker-soft) 58%);color:inherit;padding:0 2px}
+  .trans{margin:10px 0 0;font-size:14px;color:var(--muted);padding-left:22px}
+  .notes{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px}
+  .notes li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px;color:var(--muted);line-height:1.7}
+  .notes b{color:var(--pine);font-family:var(--serif);font-weight:600;font-size:13px;padding-top:1px}
+
+  /* speak */
+  .speak-box{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:18px 20px}
+  .speak-box__q{margin:0;font-size:15px}
+  .speak-box__q::before{content:"说：";color:var(--pine-2);font-size:12px;letter-spacing:.05em;margin-right:2px}
+  details{margin-top:10px}
+  details summary{
+    cursor:pointer;font-size:13px;color:var(--pine);list-style:none;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"+";font-family:var(--serif);font-size:15px;line-height:1;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:50%}
+  details[open] summary::before{content:"–"}
+  details summary:focus-visible{outline:2px solid var(--pine-2);outline-offset:3px;border-radius:2px}
+  .answer{margin:10px 0 0;font-size:14.5px;color:var(--ink);background:var(--surface-2);padding:12px 14px;border-radius:3px;line-height:1.75}
+  .answer em{font-style:normal;color:var(--pine-2)}
+  .answer u{text-decoration-color:var(--marker);text-decoration-thickness:6px;text-underline-offset:-3px}
+
+  /* quiz */
+  .quiz{list-style:none;margin:0;padding:0;counter-reset:q}
+  .quiz > li{counter-increment:q;border-top:1px solid var(--rule-soft);padding:13px 0}
+  .quiz > li:last-child{border-bottom:1px solid var(--rule-soft)}
+  .quiz p{margin:0;font-size:14.5px;display:grid;grid-template-columns:20px 1fr;gap:8px}
+  .quiz p::before{content:counter(q);font-family:var(--serif);color:var(--pine);font-size:13px;padding-top:3px}
+
+  /* appendix */
+  .appendix{padding:56px 24px 70px}
+  .appendix h2{font-family:var(--serif);font-size:30px;font-weight:500;margin:0 0 6px}
+  .appendix__sub{color:var(--muted);margin:0 0 30px;font-size:14.5px}
+  .app-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
+  .app-block{border-top:2px solid var(--pine);padding-top:12px}
+  .app-block h3{margin:0 0 10px;font-size:14px;letter-spacing:.03em;color:var(--pine)}
+  .app-block ol,.app-block ul{margin:0;padding-left:18px;font-size:14px;line-height:1.85;color:var(--ink)}
+  .app-block li::marker{color:var(--pine-2);font-family:var(--serif)}
+  .app-block .en{font-family:var(--serif);font-size:15px}
+  .app-block .zh{color:var(--muted);font-size:13px}
+
+  footer{border-top:1px solid var(--rule);padding:24px 24px 60px;color:var(--muted);font-size:12.5px}
+  footer p{margin:0}
+
+  @media (max-width:720px){
+    .wrap{padding:0 18px}
+    .daynav__inner{padding:2px 18px}
+    .appendix{padding:46px 18px 56px}
+    .masthead{padding:64px 18px 30px}
+    .masthead h1{font-size:clamp(28px,8vw,38px)}
+    .meta div:nth-child(3){border-left:none;padding-left:0}
+    .day{padding:42px 0 36px}
+    .day__head{grid-template-columns:1fr auto;gap:0 12px}
+    .day__num{grid-column:1;font-size:38px;opacity:.28;padding-top:0;margin-bottom:2px}
+    .day__head > div{grid-column:1}
+    .done{grid-column:2;grid-row:1 / span 3;align-self:start;margin-top:4px;padding:4px 9px}
+    .done span{display:none}
+    .budget{height:24px}
+    .budget div{font-size:10px}
+    .src{font-size:16.5px;padding:16px}
+    .app-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+  @media print{
+    body{background:#fff}
+    .daynav,.progress,.done{display:none}
+    .day{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="progress"><div class="progress__fill" id="progressFill"></div></div>
+
+<header class="masthead wrap">
+  <p class="masthead__eyebrow">
+    <span>2026 · 11 月版本设计评审</span>
+    <span>设计英语学习手册</span>
+    <span>14 天</span>
+  </p>
+  <h1>“Listing page conversion dropped,<br>summary page conversion <mark>rose</mark>.”</h1>
+  <p class="masthead__sub">这句话背后，是两轮 A/B、两次假设、五个议题、一份真实的评审纪要。用 14 天，把设计评审里最常用的英语，变成你能听懂、也能说出口的东西。</p>
+
+  <div class="meta">
+    <div><b>14</b>天，每天 30 分钟</div>
+    <div><b>130+</b>个高频表达</div>
+    <div><b>5</b>个真实议题</div>
+    <div><b>30′</b>5 回看 · 10 短语 · 10 精读 · 5 自测</div>
+  </div>
+</header>
+
+<nav class="daynav" aria-label="课程目录"><div class="daynav__inner" id="nav"></div></nav>
+
+<main class="wrap" id="main"></main>
+
+<section class="appendix wrap" id="appendix"></section>
+
+<footer class="wrap">
+  <p>素材来源：飞书会议纪要《AI notes: Design Review for Nov. Release on Oct 30, 2026》。英文原句均取自纪要原文，中文释义与例句为学习用途改写。</p>
+</footer>
+
+<script>
+const DAYS = [
+  {
+    n: 1, week: 1, tag: "Week 1 · 听懂评审会", title: "开场与议题地图", en: "Opening the review",
+    goal: "学会用 3 句话把评审会开起来：今天过什么、从哪开始、每个议题要产出什么。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"review and discuss", zh:"评审并讨论", note:"开场第一句的标准动词组合。<b>review</b> 是“逐项过一遍并给意见”，<b>discuss</b> 是“讨论分歧”。", alt:"We'll go through the flows and discuss the open questions." },
+      { en:"design optimization project", zh:"设计优化项目", note:"<b>optimization</b> 强调“在现有方案上提效”，比 improvement 更贴迭代场景。", alt:"a conversion optimization project" },
+      { en:"key conclusions", zh:"关键结论", note:"纪要固定搭配；口头汇报更常说 <b>the main takeaways</b>。", alt:"Here are the main takeaways from the review." },
+      { en:"action items", zh:"待办事项", note:"纪要原文写 action arrangements 也能懂，但英文同事更常说 <b>action items</b> 或 <b>next steps</b>。", alt:"Let's list the action items and owners." },
+      { en:"as follows", zh:"如下", note:"引出清单，正式、简洁，多用于书面或很正式的发言。", alt:"Here's what we agreed on." },
+      { en:"cover", zh:"覆盖、涉及", note:"说议程范围：The review <b>covers</b> five projects.", alt:"This session covers three items." },
+      { en:"walk through", zh:"逐页过一遍", note:"评审会最高频动词，比 present 更强调“带着大家看”。", alt:"Let me walk you through the new flow." },
+      { en:"agenda", zh:"议程", note:"There are five items on the agenda. 口语也可问 What's on the agenda?", alt:"Let's keep the agenda tight." }
+    ],
+    para: {
+      en:"This meeting <mark>reviews and discusses</mark> multiple product design <mark>optimization projects</mark> for EU and Asia rail services, <mark>with key conclusions and action arrangements as follows</mark>.",
+      zh:"本次会议评审并讨论了面向欧亚铁路服务的多个产品设计优化项目，关键结论与行动安排如下。",
+      notes:[
+        ["A","reviews and discusses 用一般现在时概括会议内容，是纪要的时态惯例；口头汇报用过去时更自然：We reviewed..."],
+        ["B","with key conclusions... as follows 是“with + 名词 + 介词短语”的收尾结构，一句话兜住全篇。口语里拆成两句更好懂：Here are the key conclusions and next steps."],
+        ["C","multiple + 复数名词，比 several 更书面；说 three or four 更具体，评审里具体数字永远更有说服力。"]
+      ]
+    },
+    speak: {
+      q:"用三句话开场：今天过几个议题、从哪个开始、每个议题要产出什么。",
+      model:"This session covers three items. I'll start with the live tracker test results, then walk through the UK filter redesign. For each one, we need a decision on the next test round."
+    },
+    quiz:[
+      { q:"填空：This meeting ____ five design projects.", a:"covers。第三人称单数别丢 -s。" },
+      { q:"把“我们逐页过一遍新流程”说成英文。", a:"Let's walk through the new flow." },
+      { q:"action arrangements 更地道的两种说法？", a:"action items / next steps。" }
+    ]
+  },
+  {
+    n: 2, week: 1, tag: "Week 1 · 听懂评审会", title: "汇报数据变化", en: "Reporting the numbers",
+    goal: "把“哪个指标降了、哪个升了、幅度多少”说清楚，这是评审会里信息密度最高的一句话。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"outcome", zh:"结果（实验产出）", note:"A/B 测试说 <b>outcome</b> 比 result 更专业，暗含“一轮实验的产出”。", alt:"the outcome of the first test" },
+      { en:"conversion rate", zh:"转化率", note:"常与 drop / rise / hold 搭配；说“转化”本身可用 conversion。", alt:"Conversion held steady at 60%." },
+      { en:"ticket volume", zh:"票量", note:"<b>volume</b> 指“量”，不是音量；订单量说 order volume。", alt:"Ticket volume fell 8% week over week." },
+      { en:"drop", zh:"下降（dropped）", note:"过去式 dropped；更正式可换 declined / fell。", alt:"Conversion dropped by four points." },
+      { en:"rise", zh:"上升（rose）", note:"rise–rose–risen，不及物；raise 是及物“提高”，别混。", alt:"Conversion rose slightly." },
+      { en:"saw a significant increase", zh:"出现显著增长", note:"<b>saw + 名词</b>是数据写作高频句式，比 increased significantly 更客观，像“数据自己呈现出”。", alt:"The summary page saw a 12% lift." },
+      { en:"be similar to", zh:"与……相似", note:"Phase 2 results were similar to Phase 1. 说“几乎一样”可加 almost。", alt:"The second round looked almost identical." },
+      { en:"stay flat", zh:"持平", note:"也可说 remain flat / hold steady。", alt:"Traffic stayed flat while conversion dropped." },
+      { en:"percentage point", zh:"百分点", note:"从 39% 到 41% 是涨了 2 个百分点，不是 2%。中文口语也常错。", alt:"That's a two-percentage-point gap." }
+    ],
+    para: {
+      en:"<mark>Phase 1 outcome</mark>: listing page ticket volume and conversion rate <mark>dropped</mark>, summary page conversion <mark>rose</mark>. Phase 2 results <mark>were similar to</mark> Phase 1.",
+      zh:"第一阶段结果：列表页票量与转化率下降，详情页转化率上升。第二阶段结果与第一阶段相似。",
+      notes:[
+        ["A","冒号后直接跟结论，是纪要的高密度写法；口头汇报加一句 What we saw was... 更自然。"],
+        ["B","dropped / rose 并列但主语不同，注意 rise 不及物：不能说 rose the conversion。"],
+        ["C","similar to 后面接名词或名词短语；similar with 是中式错误。"]
+      ]
+    },
+    speak: {
+      q:"用 30 秒汇报一次实验结果：哪个指标降了、哪个升了、幅度多少。",
+      model:"In phase 1, listing page ticket volume and conversion rate dropped, while summary page conversion rose. Phase 2 looked similar, so the problem probably isn't the time style alone."
+    },
+    quiz:[
+      { q:"用 saw 造句：“转化率涨了 12%”。", a:"The conversion rate saw a 12% increase." },
+      { q:"39% 到 41% 是涨了 2 个 ____。", a:"percentage points（百分点），不是 2 percent。" },
+      { q:"rise 的过去式？raise 和 rise 的区别？", a:"rose。rise 不及物（自己上升），raise 及物（把某物提高）。" }
+    ]
+  },
+  {
+    n: 3, week: 1, tag: "Week 1 · 听懂评审会", title: "提出与验证假设", en: "Hypothesizing",
+    goal: "评审会真正在讨论的不是“改了什么”，而是“为什么这么改”。学会用 hypothesis 说话。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"hypothesis", zh:"假设（名词）", note:"复数 <b>hypotheses</b>；重音在第二音节 hy-PO-the-sis。", alt:"Our hypothesis didn't hold up." },
+      { en:"hypothesize", zh:"假设（动词）", note:"书面感强；口语更常说 I suspect / My guess is。", alt:"We hypothesized that the icon was too subtle." },
+      { en:"prominent", zh:"醒目的、过于抢眼的", note:"这里指“过于显眼”，隐含抢走了注意力：prominent actual time style 指时间样式太突出。", alt:"The time is too visually dominant." },
+      { en:"increase user anxiety", zh:"增加用户焦虑", note:"anxiety 不可数；也可说 raise anxiety / make users anxious。", alt:"It makes users more anxious about delays." },
+      { en:"cause", zh:"导致", note:"cause / lead to / result in / trigger，正式度递增。", alt:"The alert gradient caused users to hesitate." },
+      { en:"attribute A to B", zh:"把 A 归因于 B", note:"We attributed the drop to the new time style. 名词形式 attribution。", alt:"The drop was attributed to the redesign." },
+      { en:"verify", zh:"验证", note:"verify a hypothesis 偏“查证事实”；validate an assumption 偏“验证有效”。", alt:"We need data to verify that." },
+      { en:"back-and-forth behavior", zh:"来回跳转行为", note:"用户在两页之间反复横跳；口语也可说 bouncing between pages。", alt:"Users keep bouncing between the list and summary pages." },
+      { en:"hold up", zh:"站得住脚", note:"The hypothesis didn't hold up. 假设被数据推翻了。", alt:"That explanation doesn't hold up." }
+    ],
+    para: {
+      en:"Hypothesis: <mark>prominent actual time style</mark> <mark>increased user anxiety</mark>. New hypothesis: card bottom alert gradient <mark>caused</mark> user anxiety.",
+      zh:"假设：过于醒目的实际时间样式增加了用户焦虑。新假设：卡片底部的告警渐变导致用户焦虑。",
+      notes:[
+        ["A","hypothesis 后面直接跟冒号 + 完整句，是纪要写法；口头说 Our hypothesis is that... 更完整。"],
+        ["B","两句都用过去时，因为描述的是已经跑完的两轮测试；如果假设还在生效、准备下一轮验证，口语可用一般现在时：We think the gradient causes anxiety."],
+        ["C","说“这个假设被推翻了”比 The hypothesis is wrong 更专业：The hypothesis didn't hold up."]
+      ]
+    },
+    speak: {
+      q:"提一个你最近遇到的体验问题，用 “My hypothesis is that...” 说出原因。",
+      model:"Users keep going back to the list page. My hypothesis is that the price on the summary page isn't prominent enough, so they don't trust it."
+    },
+    quiz:[
+      { q:"hypothesis 的复数形式？", a:"hypotheses。" },
+      { q:"填空：We ____ the drop ____ the new style.", a:"attributed ... to。" },
+      { q:"说“这个假设站不住脚”。", a:"The hypothesis didn't hold up." }
+    ]
+  },
+  {
+    n: 4, week: 1, tag: "Week 1 · 听懂评审会", title: "描述用户痛点", en: "Naming the pain",
+    goal: "评审开场前十分钟几乎都在讲痛点。学会用一句“谁卡在哪、卡成什么样”换来讲方案的时间。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"pain point", zh:"痛点", note:"复数 pain points；说用户摩擦也可用 <b>user friction</b>，更偏体验层面。", alt:"The main pain point is on the listing page." },
+      { en:"struggle to", zh:"难以做到、很费劲", note:"Users struggle to find the low-price filter. 比 can't 更强调“费劲”。", alt:"Users struggle to compare prices." },
+      { en:"filtering efficiency", zh:"筛选效率", note:"efficiency 常搭配 improve / hurt / low。", alt:"Low filtering efficiency costs us conversions." },
+      { en:"flat layout", zh:"平铺布局", note:"所有筛选项摊在一屏；flat 也可指“扁平化设计”，看语境。", alt:"The flat layout puts everything on one screen." },
+      { en:"too many options", zh:"选项过多", note:"说选择过载可用 <b>choice overload</b>，评审里偶尔能加分。", alt:"Too many options slow users down." },
+      { en:"hide", zh:"隐藏", note:"The default view hides the premium green car.", alt:"Price info is hidden below the fold." },
+      { en:"unclear for international users", zh:"对国际用户不清晰", note:"unclear to / for 都可；正式写作常用 ambiguous。", alt:"The label is ambiguous for non-Japanese users." },
+      { en:"overcrowded", zh:"拥挤、信息过密", note:"The card feels overcrowded. 比 too full 更专业。", alt:"The layout is overcrowded." },
+      { en:"at a glance", zh:"一眼看清", note:"Users can't compare prices at a glance. 评审会超高频。", alt:"Users should see the price at a glance." }
+    ],
+    para: {
+      en:"<mark>Pain points</mark>: users <mark>struggle to find</mark> low-price filters, low filtering efficiency, <mark>flat layout with too many options</mark>.",
+      zh:"痛点：用户很难找到低价筛选，筛选效率低，平铺布局选项过多。",
+      notes:[
+        ["A","三个名词短语并列，省略了重复的 users；这是纪要写法，口头要说完整句更清楚。"],
+        ["B","struggle to 后面一定接动词原形；struggle with 接名词（struggle with the filter）。"],
+        ["C","low filtering efficiency 是“形容词 + 名词”压缩，口语展开：filtering is inefficient and takes too many taps."]
+      ]
+    },
+    speak: {
+      q:"用三句话描述你负责页面的痛点：谁、卡在哪、造成什么结果。",
+      model:"On the listing page, users struggle to find the low-price filter. The flat layout puts too many options on one screen, so filtering efficiency is low and many users give up."
+    },
+    quiz:[
+      { q:"“用户很难一眼比较价格” → Users can't compare prices ____ ____ ____.", a:"at a glance。" },
+      { q:"pain point 的复数？", a:"pain points。" },
+      { q:"“默认视图藏了商务座” → The default view ____ the premium cabin.", a:"hides。" }
+    ]
+  }
+,
+  {
+    n: 5, week: 1, tag: "Week 1 · 听懂评审会", title: "描述改稿动作", en: "Describing the changes",
+    goal: "评审里一半时间在说“改了什么”。掌握 10 个动作动词，就能把一次改稿讲成一条清晰的线。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"remove", zh:"移除", note:"评审里最直接的动词：Remove the alert gradient. 比 delete 温和，比 take out 正式。", alt:"We removed the status icon." },
+      { en:"move A to B", zh:"把 A 移到 B", note:"Move supplier info to the card head. 位置变化最常用的句式。", alt:"Move the CTA above the fold." },
+      { en:"keep only", zh:"只保留", note:"Keep only filter and sort on the list page. 强调“做减法”。", alt:"We kept only the price and departure time." },
+      { en:"add", zh:"新增", note:"Add a search date on the top bar. 最中性，不会出错。", alt:"Add a quick time selector." },
+      { en:"adopt", zh:"采用（方案）", note:"We adopted version C. 比 use 更正式，常用于多方案选型结论。", alt:"The team adopted the slider approach." },
+      { en:"adjust", zh:"调整", note:"Adjust the layout spacing. 小改动专用，比 change 更精确。", alt:"We adjusted the card height." },
+      { en:"split into", zh:"拆成", note:"Split the test into two rounds. 测试设计、流程拆分都常用。", alt:"Split the flow into two steps." },
+      { en:"consolidate", zh:"合并", note:"Consolidate the two cards into one. 比 merge 更书面。", alt:"We consolidated the options into one panel." },
+      { en:"pin … to the top", zh:"置顶", note:"Pin frequently booked trains to the top. 列表页专属表达。", alt:"Pin the commuter routes above the list." },
+      { en:"reduce the frequency of", zh:"降低……频次", note:"Reduce the frequency of first-class recommendations. 比 show less 更准确。", alt:"We reduced how often the upsell appears." },
+      { en:"prioritize", zh:"优先展示", note:"Prioritize price over supplier info. 信息层级讨论的核心动词。", alt:"Prioritize the data users need first." }
+    ],
+    para: {
+      en:"<mark>Keep only</mark> filter and sort options on list page, <mark>move</mark> others to dedicated filter page, <mark>add</mark> quick time selection.",
+      zh:"列表页只保留筛选与排序，其余移入独立筛选页，并增加快速时间选择。",
+      notes:[
+        ["A","三个祈使句并列、省略主语，是改稿清单的写法；口头汇报补主语更完整：We're keeping only..., moving..., and adding..."],
+        ["B","dedicated 在这里是“专门的、独立的”，不是“专注的”；dedicated filter page = 独立筛选页。"],
+        ["C","quick time selection 是名词短语，动词版本：let users pick a time window in one tap."]
+      ]
+    },
+    speak: {
+      q:"用 3 个动词说清你这次改了什么，不要形容词。",
+      model:"We removed the alert gradient, moved the supplier info to the card head, and pinned the most-booked trains to the top."
+    },
+    quiz:[
+      { q:"“把测试拆成两轮” → ____ the test ____ two rounds.", a:"Split ... into。" },
+      { q:"“置顶”用动词短语怎么说？", a:"pin … to the top。" },
+      { q:"“只保留筛选和排序” → ____ ____ filter and sort.", a:"Keep only。" }
+    ]
+  },
+  {
+    n: 6, week: 1, tag: "Week 1 · 听懂评审会", title: "权衡方案与风险", en: "Weighing options",
+    goal: "评审会的核心动作是“在两个都不完美的方案里选一个”。学会把取舍说清楚，比说服别人更重要。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"option A / option B", zh:"方案 A / B", note:"也可说 approach A / direction A；口语里 Option A 最常用。", alt:"There are two options on the table." },
+      { en:"preferred", zh:"更倾向的", note:"the design team's preferred option；动词 prefer A over B。", alt:"Design prefers the listing page placement." },
+      { en:"consistent with", zh:"与……保持一致", note:"consistent with flight platforms = 和机票平台的做法一致；名词 consistency。", alt:"It's consistent with our other markets." },
+      { en:"risk of doing", zh:"做……的风险", note:"the risk of reducing conversion；也可说 there's a risk that it hurts conversion。", alt:"There's a risk that users ignore it." },
+      { en:"trade-off", zh:"取舍", note:"Every placement is a trade-off between visibility and distraction. 评审里显得很专业。", alt:"It's a trade-off we have to make." },
+      { en:"insist on", zh:"坚持", note:"If the PM insists on Option B, we need to align on the goal first.", alt:"They insisted on testing all four groups." },
+      { en:"confirm with", zh:"与……确认", note:"Confirm the timeline with the PM. 注意介词是 with，不是 to。", alt:"Let me confirm the scope with PM." },
+      { en:"mitigate", zh:"缓解（风险）", note:"We can mitigate the risk by testing in one market first.", alt:"How do we mitigate that?" },
+      { en:"downside", zh:"缺点、代价", note:"The downside of Option B is that it sits too close to the CTA.", alt:"The upside is reach; the downside is trust." },
+      { en:"weigh", zh:"权衡", note:"Weigh the pros and cons. 名词 weight 也有“分量”的意思。", alt:"We need to weigh both sides." }
+    ],
+    para: {
+      en:"<mark>Option A</mark> (design team <mark>preferred</mark>): place the feature on the listing page, <mark>consistent with</mark> flight platforms. <mark>Option B</mark> (PM preferred): place it at the top of the summary page, with a <mark>risk of reducing</mark> summary-to-payment conversion.",
+      zh:"方案 A（设计团队倾向）：放在列表页，与机票平台做法一致。方案 B（产品倾向）：放在详情页顶部，存在拉低详情页到支付转化率的风险。",
+      notes:[
+        ["A","括号里标 preferred 是纪要省笔墨的写法；口头说 The design team prefers A, because... 更有立场。"],
+        ["B","with a risk of doing 是“带着某种风险”的介词结构，比 it may reduce 更克制、更像评审语言。"],
+        ["C","summary-to-payment conversion 用连字符把流程写成定语，这是产品英语里非常高效的压缩方式。"]
+      ]
+    },
+    speak: {
+      q:"给出你的推荐并说明风险：I'd go with A because... The risk with B is...",
+      model:"I'd go with Option A. It's consistent with how flight platforms do it, and it keeps the summary page clean. The risk with Option B is that it adds one more decision right before payment."
+    },
+    quiz:[
+      { q:"“和机票平台保持一致” → ____ ____ flight platforms.", a:"consistent with。" },
+      { q:"“如果产品坚持 B 方案” → if the PM ____ ____ Option B.", a:"insists on。" },
+      { q:"trade-off 的中文？", a:"取舍、权衡（有得必有失）。" }
+    ]
+  },
+  {
+    n: 7, week: 1, tag: "Week 1 · 复盘", title: "第一周复盘与连读", en: "Week one review",
+    goal: "不学新词，把前六天的表达串成一段能连续说完的话。今天的目标是“不卡壳”。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"run a test", zh:"跑一次测试", note:"We ran two rounds of tests. 比 do a test 更地道。", alt:"We're running the test in two markets." },
+      { en:"round", zh:"一轮", note:"phase 指阶段，round 指轮次；A/B 测试常混用，但 round 更强调“又跑了一次”。", alt:"Let's run a second round." },
+      { en:"variable", zh:"变量", note:"avoid variable confusion = 避免变量混淆；controlled variable 控制变量。", alt:"Too many variables at once." },
+      { en:"interference", zh:"干扰", note:"cross-interference 交叉干扰；动词 interfere with。", alt:"The groups may interfere with each other." },
+      { en:"hold steady", zh:"保持稳定", note:"Conversion held steady at 60%. 比 stay the same 更专业。", alt:"Traffic held steady." },
+      { en:"lift", zh:"提升（名词）", note:"a 12% lift；动词 lift 也常用。比 increase 更口语、更像增长团队用语。", alt:"We saw a small lift in clicks." },
+      { en:"give up", zh:"放弃", note:"Users give up before checkout. 描述流失最直白。", alt:"Half of users give up at this step." },
+      { en:"open every card", zh:"逐个点开卡片", note:"描述浏览成本的常用说法：without opening every card。", alt:"Users shouldn't have to open every card." }
+    ],
+    para: {
+      en:"In phase 1, listing page ticket volume and conversion rate <mark>dropped</mark>, while summary page conversion <mark>rose</mark>. Phase 2 results were <mark>similar to</mark> phase 1, so we <mark>attributed</mark> the drop to the alert gradient. Our <mark>hypothesis</mark> is that the gradient increases user <mark>anxiety</mark>.",
+      zh:"第一阶段，列表页票量与转化率下降，而详情页转化率上升。第二阶段结果与第一阶段相似，因此我们把下降归因于告警渐变。我们的假设是：渐变增加了用户焦虑。",
+      notes:[
+        ["A","while 在这里表对比，不是“当……时”；一句话里放两个相反趋势，while 是最顺的连接词。"],
+        ["B","so 引出归因，语气比 therefore 轻，适合口语；书面可用 which led us to attribute..."],
+        ["C","这段是第 2、3 天的合体。试着不看文本，用 30 秒复述一遍，再对照。"]
+      ]
+    },
+    speak: {
+      q:"合上屏幕，用 60 秒复述“两轮测试 + 两个假设”。允许看一次笔记。",
+      model:"We ran two rounds of tests. In both, listing page conversion dropped while summary page conversion rose. First we thought the time style was too prominent; then we thought the alert gradient was causing anxiety. So in phase 3 we're removing the gradient and focusing on the status icon."
+    },
+    quiz:[
+      { q:"“跑两轮测试” → ____ two ____ of tests.", a:"Run ... rounds。" },
+      { q:"“避免变量混淆” → avoid ____ ____.", a:"variable confusion。" },
+      { q:"“转化率稳定在 60%” → Conversion ____ ____ at 60%.", a:"held steady。" },
+      { q:"用一句话说出你这周最想记住的表达。", a:"没有标准答案。说不出来，就回到第 3 天再看一遍 hypothesis 那段。" }
+    ]
+  },
+  {
+    n: 8, week: 2, tag: "Week 2 · 自己开口说", title: "陈述方案与理由", en: "Making your case",
+    goal: "从“听懂”切到“说清楚”。今天只练一个句式：The goal is to ___ so that ___. 它能让你的方案听起来有依据。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"to improve visibility", zh:"为了提升可见性", note:"目的状语放句首或句尾都行：To improve visibility, we moved it up.", alt:"We moved the entry up for visibility." },
+      { en:"dedicated display", zh:"专属展示", note:"a dedicated section for commuters = 给通勤用户的专属区域。", alt:"Give commuters a dedicated section." },
+      { en:"information priority", zh:"信息优先级", note:"optimize information priority on train cards = 优化卡片上的信息层级。", alt:"We reordered the information priority." },
+      { en:"align with", zh:"与……对齐", note:"align the design with the business goal；名词 alignment。", alt:"The design aligns with the pricing strategy." },
+      { en:"make it clearer for users", zh:"让用户更清楚", note:"clearer 是比较级，暗含“比现在清楚”；避免说 make users clear（中式）。", alt:"This makes the price clearer for users." },
+      { en:"avoid confusion", zh:"避免混淆", note:"fix interaction confusion 是“修掉交互混乱”；avoid 后接名词或动名词。", alt:"We renamed it to avoid confusion." },
+      { en:"larger images", zh:"更大的图片", note:"比较级直接修饰名词；说“放大图片”用 enlarge the images。", alt:"Version C uses larger images." },
+      { en:"entry point", zh:"入口", note:"比 entrance 更常用于产品语境；也可说 entry。", alt:"The entry point sits too low." },
+      { en:"placement", zh:"位置、摆放", note:"讨论入口位置时的高频名词：the placement of the price alert。", alt:"Placement is still under discussion." },
+      { en:"above the fold", zh:"首屏可见区域", note:"源自报纸“折痕以上”；移动端指不用滚动就能看到的部分。", alt:"Keep the price above the fold." }
+    ],
+    para: {
+      en:"<mark>Optimize information priority</mark> on train cards, <mark>add a dedicated display</mark> for high-frequency commuters. <mark>Move</mark> the selected departure time to the same line as the label <mark>to make the selected status clearer for users</mark>.",
+      zh:"优化火车卡片的信息优先级，为高频通勤用户增加专属展示。把选中的出发时间移到与标签同一行，让用户更清楚当前选择状态。",
+      notes:[
+        ["A","三个祈使句仍是清单写法；真正汇报时，每句前面加 We're going to... 就是完整发言。"],
+        ["B","to make it clearer for users 是目的状语，比 so users can see it 更书面；口语直接说 so users can see what they picked 反而更好。"],
+        ["C","same line as the label：same ... as 是固定搭配，别写成 same with。"]
+      ]
+    },
+    speak: {
+      q:"用 The goal is to ___ so that ___ 说清你最近一个改动的理由。",
+      model:"The goal is to surface the price earlier so that users can compare options without opening every card."
+    },
+    quiz:[
+      { q:"“让用户更清楚” → make it ____ ____ users.", a:"clearer for。" },
+      { q:"“与业务目标对齐” → ____ ____ the business goal.", a:"align with。" },
+      { q:"“首屏可见区域”怎么说？", a:"above the fold。" }
+    ]
+  },
+  {
+    n: 9, week: 2, tag: "Week 2 · 自己开口说", title: "提出异议与风险", en: "Pushing back",
+    goal: "会上最难的一句不是“我不同意”，而是“我不同意，但我给你一个更好的”。今天练三步反对法。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"concern", zh:"顾虑", note:"One concern is that... 比 I think it's wrong 温和得多，是评审标准开场。", alt:"My main concern is the sample size." },
+      { en:"I'm worried that", zh:"我担心", note:"比 I'm afraid 更具体，后面一定接一个可验证的后果。", alt:"I'm worried that users will miss it." },
+      { en:"cause cross-interference", zh:"造成交叉干扰", note:"四个测试组并行时最常见的风险表述。", alt:"The groups may cause cross-interference." },
+      { en:"backfire", zh:"适得其反", note:"The upsell could backfire and hurt trust. 语气比 cause problems 更准。", alt:"A louder alert might backfire." },
+      { en:"hurt conversion", zh:"拉低转化", note:"hurt 比 reduce 更有“损害”意味；也可说 cannibalize conversion。", alt:"It could hurt summary-page conversion." },
+      { en:"push back", zh:"提出异议", note:"I'd push back on that. 比 I disagree 更职业，且留有余地。", alt:"I'd push back on testing all four at once." },
+      { en:"not convinced", zh:"不太信服", note:"I'm not convinced that the icon is the problem. 对事不对人。", alt:"I'm not convinced by that explanation." },
+      { en:"alternative", zh:"替代方案", note:"Can we look at an alternative? 提异议时一定带上它。", alt:"Here's a cheaper alternative." },
+      { en:"sequential", zh:"分轮的、顺序的", note:"two sequential rounds = 分两轮跑；反义 in parallel。", alt:"Let's run them sequentially." },
+      { en:"in parallel", zh:"并行的", note:"run four groups in parallel = 四组同时跑。", alt:"Testing in parallel saves time but adds noise." }
+    ],
+    para: {
+      en:"<mark>Concern</mark>: four <mark>parallel</mark> groups may <mark>cause cross-interference</mark> in data analysis. Suggestion: <mark>split</mark> the four groups into two <mark>sequential</mark> test rounds.",
+      zh:"顾虑：四个并行测试组可能在数据分析中造成交叉干扰。建议：把四组拆成两轮顺序测试。",
+      notes:[
+        ["A","Concern: ... / Suggestion: ... 是纪要里最经济的“问题—方案”配对；口头说完整句：One concern is that..., so I'd suggest..."],
+        ["B","may 比 will 留余地，评审里不要轻易把风险说成必然。"],
+        ["C","split A into B 是固定搭配；split into two rounds 后面不用加 groups。"]
+      ]
+    },
+    speak: {
+      q:"用三步反对法：先认可目标，再说顾虑，最后给替代方案。",
+      model:"I see why we want to test all four at once. My concern is that four parallel groups will interfere with each other, and we won't be able to tell which change moved the metric. I'd suggest running Group 3 first, then deciding on Group 4."
+    },
+    quiz:[
+      { q:"“我担心它会拉低转化” → I'm worried that it may ____ ____.", a:"hurt conversion。" },
+      { q:"“四组并行” → four groups ____ ____.", a:"in parallel。" },
+      { q:"比 I disagree 更职业的说法？", a:"I'd push back on that.（或 I'm not convinced that...）" }
+    ]
+  },
+  {
+    n: 10, week: 2, tag: "Week 2 · 自己开口说", title: "澄清目标与指标", en: "Clarifying the goal",
+    goal: "争方案之前先争目标。今天学的是“把讨论拉回指标”的句子，这是设计师最有分量的发言之一。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"clarify the core goal", zh:"明确核心目标", note:"Let's clarify the core goal first. 会议跑偏时的救场句。", alt:"Can we clarify what we're optimizing for?" },
+      { en:"key metrics", zh:"关键指标", note:"复数常见；单说 metric 指一个指标。", alt:"What are the key metrics for this release?" },
+      { en:"success criteria", zh:"成功标准", note:"比 goal 更可量化，评审结尾常用来收口。", alt:"Let's agree on the success criteria." },
+      { en:"What does success look like?", zh:"成功长什么样？", note:"极好用的开放式提问，逼对方给具体数字。", alt:"Six months from now, what does success look like?" },
+      { en:"align on", zh:"就……达成一致", note:"align on the metric / on the scope；比 agree on 更强调“对齐认知”。", alt:"Let's align on the primary metric." },
+      { en:"target audience", zh:"目标人群", note:"比 target users 更正式；说细分人群可用 segment。", alt:"The target audience is commuters." },
+      { en:"primary metric", zh:"主指标", note:"一个项目只能有一个 primary metric，评审里说这句显得很懂。", alt:"Conversion is the primary metric." },
+      { en:"guardrail metric", zh:"护栏指标", note:"防止“优化一个指标、毁掉另一个”的指标，如退款率、投诉率。", alt:"Refund rate is our guardrail metric." },
+      { en:"optimize for", zh:"为……优化", note:"This project optimizes for sign-ups, not revenue. 直接点出目标冲突。", alt:"Are we optimizing for clicks or for trust?" },
+      { en:"conversion funnel", zh:"转化漏斗", note:"listing-to-filling conversion 就是漏斗的一段。", alt:"Where in the funnel do users drop off?" }
+    ],
+    para: {
+      en:"<mark>Confirm the core project goal and key metrics</mark> with the PM if the PM <mark>insists on</mark> Option B.",
+      zh:"如果产品坚持方案 B，先与产品确认项目核心目标与关键指标。",
+      notes:[
+        ["A","这句的潜台词是：如果目标不同，方案之争就没有意义。评审里非常有用。"],
+        ["B","if 从句用一般现在时表将来（if the PM insists），不要用 will insist。"],
+        ["C","confirm ... with sb. 是固定搭配；confirm 后面也可以直接跟 that 从句。"]
+      ]
+    },
+    speak: {
+      q:"在讨论方案前，先问清目标和指标。用两句话完成。",
+      model:"Before we decide on the placement, can we align on the primary metric? Is this project optimizing for alert sign-ups, or for summary-to-payment conversion?"
+    },
+    quiz:[
+      { q:"“成功标准”怎么说？", a:"success criteria。" },
+      { q:"“我们为注册量优化” → We ____ ____ sign-ups.", a:"optimize for。" },
+      { q:"防止副作用、用来兜底的指标叫？", a:"guardrail metric（护栏指标）。" }
+    ]
+  },
+  {
+    n: 11, week: 2, tag: "Week 2 · 自己开口说", title: "推进决策与收口", en: "Landing the decision",
+    goal: "评审会开完必须留下“决定了什么、什么还没定”。今天练收口句，避免会开完等于没开。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"final consensus", zh:"最终共识", note:"reach a consensus 达成共识；final consensus 是纪要收尾高频词。", alt:"The final consensus was to split the test." },
+      { en:"agree on", zh:"就……达成一致", note:"agree on a plan（对事）/ agree with sb.（对人），别混。", alt:"We agreed on two rounds." },
+      { en:"go with", zh:"选……", note:"Let's go with Option A. 比 choose 更口语、更适合会议。", alt:"We'll go with the slider." },
+      { en:"park it", zh:"先搁置", note:"Let's park it for now. 比 delay 更中性，不显得否定。", alt:"Park the icon question until next week." },
+      { en:"take it offline", zh:"会下再聊", note:"会议室里最有用的一句，把跑题拉回来。", alt:"Let's take that offline." },
+      { en:"next step", zh:"下一步", note:"比 next action 更常用；复数 next steps 收尾。", alt:"So the next step is the Group 3 test." },
+      { en:"to be confirmed", zh:"待确认（TBC）", note:"纪要里常缩写 TBC；口语说 still up in the air 也行。", alt:"The filter entrance is still TBC." },
+      { en:"move forward", zh:"推进", note:"move forward with Option A = 按 A 推进。", alt:"We'll move forward with the two-round plan." },
+      { en:"revisit", zh:"之后再回看", note:"We'll revisit this after the results. 比 discuss again 更专业。", alt:"Let's revisit it next sprint." },
+      { en:"decision log", zh:"决策记录", note:"项目里记录“谁在什么时候定了什么”，评审会的好习惯。", alt:"I'll add it to the decision log." }
+    ],
+    para: {
+      en:"<mark>Final consensus</mark>: <mark>split</mark> the tests into two rounds to <mark>avoid variable confusion</mark>. The filter entrance position is <mark>to be confirmed</mark>.",
+      zh:"最终共识：把测试拆成两轮，避免变量混淆。筛选入口位置待确认。",
+      notes:[
+        ["A","共识句的骨架：Final consensus: + 动词原形开头。写纪要时直接照这个结构，最省事。"],
+        ["B","to be confirmed 放在句尾，是纪要里标“未决项”的标准写法；口头说 We still need to confirm..."],
+        ["C","“避免混淆”除了 avoid confusion，也可以说 so we can isolate the variables（把变量隔离开），更专业。"]
+      ]
+    },
+    speak: {
+      q:"用三句话收口一个议题：决定了什么、什么先搁置、什么还没定。",
+      model:"So the decision is to run Group 3 first. We'll park Group 4 and revisit it after the results come in. The filter entrance is still to be confirmed."
+    },
+    quiz:[
+      { q:"“会下再聊”怎么说？", a:"Let's take that offline." },
+      { q:"“待确认”的缩写？", a:"TBC（to be confirmed）。" },
+      { q:"“我们按 A 方案推进” → We'll ____ ____ with Option A.", a:"move forward。" }
+    ]
+  },
+  {
+    n: 12, week: 2, tag: "Week 2 · 自己开口说", title: "认领任务与跟进", en: "Owning the follow-up",
+    goal: "纪要最后一定是 action items。今天练“我负责什么、什么时候给、需要谁配合”。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"action item", zh:"待办事项", note:"比 task 更会议语境；复数 action items。", alt:"Let's list the action items." },
+      { en:"arrange ... to", zh:"安排……去做", note:"Arrange the PM team to analyze the behavior. 英式常用；美式更常说 ask sb. to。", alt:"I'll arrange a review with PM." },
+      { en:"follow up", zh:"跟进", note:"I'll follow up with data. 名词 follow-up（带连字符）。", alt:"Let's follow up next week." },
+      { en:"loop in", zh:"拉进来同步", note:"Loop in the PM on this thread. 比 tell 更强调“让相关方知情”。", alt:"I'll loop in the research team." },
+      { en:"owner", zh:"负责人", note:"Who's the owner? 比 Who will do it 更清晰，暗含“对结果负责”。", alt:"Every action item needs an owner." },
+      { en:"based on the feedback", zh:"根据反馈", note:"Modify the proposal based on the feedback. 比 according to 更自然。", alt:"We revised it based on the review." },
+      { en:"revise the proposal", zh:"修改方案", note:"revise 是“改内容”，不是“复习”；复习是 review。", alt:"I'll revise the time-selection proposal." },
+      { en:"check the click data", zh:"核对点击数据", note:"check 在这里是“查一下、核对”，不是“检查错误”。", alt:"Can you check the click data for the sort options?" },
+      { en:"by Friday", zh:"周五前", note:"by = 不晚于；before Friday = 周五之前（不含周五）。细节但重要。", alt:"I'll send it by Friday." },
+      { en:"on track", zh:"进展正常", note:"Are we on track for the release? 项目跟进高频。", alt:"The test is still on track." }
+    ],
+    para: {
+      en:"<mark>Check the click data</mark> of the sort options, then discuss with the PM team to <mark>adjust the number and display of sort labels</mark>. <mark>Modify the time period selection proposal based on the meeting feedback</mark>.",
+      zh:"核对排序选项的点击数据，再与产品团队讨论调整列表页排序标签的数量与展示。根据会议反馈修改时段选择方案。",
+      notes:[
+        ["A","祈使句开头是任务清单写法；认领时说 I'll check..., then discuss..., and revise... 更像承诺。"],
+        ["B","the number and display of 是“数量与展示方式”，of 后面跟被修饰的名词，别漏。"],
+        ["C","based on 放句尾或句首都行；正式写作可用 in response to the feedback。"]
+      ]
+    },
+    speak: {
+      q:"认领一项任务，说清做什么、什么时候、需要谁配合。",
+      model:"I'll own the time-selection revision. I'll check the click data first, then send an updated proposal by Friday and loop in the PM."
+    },
+    quiz:[
+      { q:"“我周五前发给你” → I'll send it ____ Friday.", a:"by（不晚于周五）。" },
+      { q:"“把产品拉进来同步” → ____ ____ the PM.", a:"Loop in。" },
+      { q:"revise 和 review 的区别？", a:"revise 是修改内容，review 是评审/复习。" }
+    ]
+  },
+  {
+    n: 13, week: 2, tag: "Week 2 · 自己开口说", title: "用数据说话", en: "Speaking in numbers",
+    goal: "同样的结论，加上数字就有了分量。今天练数字的读法、比较句和样本量表达。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"a 50% chance of", zh:"有 50% 的概率", note:"a 50% chance of a price drop = 有 50% 的降价概率；口语也可说 a fifty-fifty chance。", alt:"There's a 50% chance of a drop." },
+      { en:"within 7 days", zh:"7 天内", note:"within 是“不超过”，in 7 days 是“7 天后”。", alt:"Prices usually move within a week." },
+      { en:"far lower than", zh:"远低于", note:"far 修饰比较级，比 much lower 更强调差距。", alt:"39% is far lower than 60%." },
+      { en:"only 39%–41%", zh:"仅 39%–41%", note:"数字区间读作 thirty-nine to forty-one percent；only 放前面强调“低得意外”。", alt:"Conversion sits at only 39 to 41 percent." },
+      { en:"15 participants", zh:"15 名参与者", note:"用研样本量表达；participants 比 users 更准确。", alt:"We tested with 15 participants." },
+      { en:"high-frequency commuters", zh:"高频通勤者", note:"high-frequency 修饰人时指“使用频率高”，不是“高频率发车”。", alt:"High-frequency commuters book the same route weekly." },
+      { en:"account for 19% of users", zh:"占用户的 19%", note:"account for 还有“解释原因”的意思，看语境。", alt:"Commuters account for 19% of bookings." },
+      { en:"sample size", zh:"样本量", note:"small sample size 是评审里最常见的质疑点之一。", alt:"The sample size is too small to conclude." },
+      { en:"on average", zh:"平均而言", note:"On average, users make three searches. 比 usually 更精确。", alt:"Users search 2.4 times on average." },
+      { en:"roughly", zh:"大约", note:"roughly 40% = 大概 40%；比 about 更书面。", alt:"Roughly half of users drop off here." }
+    ],
+    para: {
+      en:"Eurostar tickets have <mark>a 50% chance of price drop within 7 days</mark>. Current listing-to-filling conversion is <mark>only 39%–41%</mark>, <mark>far lower than</mark> the UK's 60%.",
+      zh:"Eurostar 车票在 7 天内降价的概率为 50%。当前列表到填单的转化率仅为 39%–41%，远低于英国的 60%。",
+      notes:[
+        ["A","百分比读法：39%–41% 读 thirty-nine to forty-one percent，中间用 to，不用 dash。"],
+        ["B","far lower than 后面接具体数字，比 significantly lower 更有冲击力。"],
+        ["C","listing-to-filling 是漏斗段的压缩写法；口语展开：from the listing page to the booking form."]
+      ]
+    },
+    speak: {
+      q:"用数据支撑一个结论：现状数字、对比基准、差距。",
+      model:"Italo's listing-to-filling conversion is 39 to 41 percent, far lower than the UK's 60 percent. That's a 20-point gap, so the problem is on the listing page, not in the payment flow."
+    },
+    quiz:[
+      { q:"39%–41% 怎么读？", a:"thirty-nine to forty-one percent。" },
+      { q:"“远低于”除了 far lower than 还能说？", a:"much lower than / well below。" },
+      { q:"“占用户的 19%” → ____ ____ 19% of users.", a:"account for。" }
+    ]
+  },
+  {
+    n: 14, week: 2, tag: "Week 2 · 综合演练", title: "完整跑一遍评审会", en: "Run the review",
+    goal: "把 14 天串起来：开场、汇报、提异议、收口、认领任务。今天不看新词，只看你能不能用出来。",
+    budget: [["5","回看"],["10","短语"],["10","精读"],["5","自测"]],
+    vocab: [
+      { en:"Let's start with", zh:"先从……开始", note:"Let's start with the test results. 比 First, we... 更有掌控感。", alt:"Let's start with the data." },
+      { en:"moving on to", zh:"接下来", note:"Moving on to the UK filter. 比 next 更连贯，适合长会议。", alt:"Moving on to the Italo listing page." },
+      { en:"to sum up", zh:"总结一下", note:"比 in conclusion 更口语；收尾时用。", alt:"To sum up, we have three action items." },
+      { en:"any questions", zh:"有问题吗", note:"Any questions before we wrap up? 收尾标准句。", alt:"Any questions on the test plan?" },
+      { en:"circle back to", zh:"回到……", note:"Let's circle back to the placement question. 比 go back to 更会议化。", alt:"Can we circle back to the metric?" },
+      { en:"that's a fair point", zh:"有道理", note:"接住对方观点再转折，评审里最礼貌的过渡。", alt:"That's a fair point, but the risk is real." },
+      { en:"let me add one thing", zh:"我补充一点", note:"比 I want to say 更自然，抢话也不冒犯。", alt:"Let me add one thing about the sample." },
+      { en:"sounds good", zh:"可以、没问题", note:"轻量确认；正式确认说 That works for me.", alt:"Sounds good. Let's do that." },
+      { en:"wrap up", zh:"收尾", note:"Let's wrap up here. 比 finish 更会议化。", alt:"We're almost out of time, let's wrap up." },
+      { en:"send a recap", zh:"发一份纪要", note:"I'll send a recap with the action items. recap = recapitulation 的缩写。", alt:"I'll send a recap by end of day." }
+    ],
+    para: {
+      en:"<mark>To sum up</mark>: the live tracker test will run in two rounds, the UK filter will use the slider, and the price alert will sit on the listing page. <mark>Any questions</mark> before we <mark>wrap up</mark>? I'll <mark>send a recap</mark> with the action items.",
+      zh:"总结一下：Live Tracker 测试分两轮跑，英国筛选采用滑块，降价提醒放在列表页。收尾前有问题吗？我会把待办事项整理成纪要发出来。",
+      notes:[
+        ["A","一段合格的收口包含三件事：决定了什么、谁来做、怎么同步。少一件，会就白开了。"],
+        ["B","will 在这里是“已经定好的安排”，不是将来时猜测；语气比 going to 更正式。"],
+        ["C","send a recap 后面常跟 with the action items / by EOD（今天下班前）。"]
+      ]
+    },
+    speak: {
+      q:"模拟收尾：用 4 句话总结今天评审的三个决定、一个未决项和你的待办。",
+      model:"To sum up, we're going with Group 3 first, keeping the slider for the UK filter, and putting the price alert on the listing page. The entry placement is still TBC. I'll revise the proposal and send a recap by Friday."
+    },
+    quiz:[
+      { q:"“回到刚才那个问题” → Let's ____ ____ to that question.", a:"circle back。" },
+      { q:"“总结一下”除了 to sum up 还能说？", a:"in short / to wrap up / all in all。" },
+      { q:"用 60 秒复述整份纪要的五个议题，每个议题一句话。", a:"参考：live tracker（两轮测试）、UK filter（滑块 + 独立筛选页）、Eurostar price alert（列表页入口）、Italo listing（信息优先级 + 通勤置顶）、Japan seat selection（C 版大图）。" }
+    ]
+  }
+];
+</script>
+<script>
+(function(){
+  const fmt = s => s; // content is pre-formatted HTML
+  const nav = document.getElementById('nav');
+  const main = document.getElementById('main');
+  const app = document.getElementById('appendix');
+
+  DAYS.forEach((d, i) => {
+    const chip = document.createElement('a');
+    chip.href = '#d' + d.n;
+    chip.className = 'chip' + (d.week === 2 && i > 0 && DAYS[i-1].week === 1 ? ' week-start' : '');
+    chip.innerHTML = '<b>' + String(d.n).padStart(2,'0') + '</b>' + d.title;
+    chip.dataset.day = d.n;
+    nav.appendChild(chip);
+  });
+
+  DAYS.forEach(d => {
+    const el = document.createElement('article');
+    el.className = 'day';
+    el.id = 'd' + d.n;
+
+    const budget = d.budget.map(b => {
+      const pct = parseInt(b[0],10) / 30 * 100;
+      return '<div style="width:' + pct + '%">' + b[0] + '′ ' + b[1] + '</div>';
+    }).join('');
+
+    const vocab = d.vocab.map(v => `
+      <div class="ph">
+        <div class="ph__en">${v.en}</div>
+        <div class="ph__zh">${v.zh}</div>
+        <p class="ph__body">${v.note}</p>
+        ${v.alt ? '<p class="ph__alt">' + v.alt + '</p>' : ''}
+      </div>`).join('');
+
+    const notes = d.para.notes.map(n => `<li><b>${n[0]}</b><span>${n[1]}</span></li>`).join('');
+
+    const quiz = d.quiz.map(q => `
+      <li>
+        <p>${q.q}</p>
+        <details><summary>看答案</summary><div class="answer">${q.a}</div></details>
+      </li>`).join('');
+
+    el.innerHTML = `
+      <div class="day__head">
+        <div class="day__num">${String(d.n).padStart(2,'0')}</div>
+        <div>
+          <p class="day__kicker">${d.tag}</p>
+          <h2 class="day__title">${d.title} <span>${d.en}</span></h2>
+          <p class="day__goal">${d.goal}</p>
+        </div>
+        <label class="done"><input type="checkbox" data-day="${d.n}"><span>今天学完</span></label>
+      </div>
+      <div class="budget" aria-hidden="true">${budget}</div>
+
+      <section class="sec">
+        <h3 class="sec__label">短语 · 10 分钟</h3>
+        ${vocab}
+      </section>
+
+      <section class="sec">
+        <h3 class="sec__label">精读 · 10 分钟</h3>
+        <blockquote class="src">${d.para.en}</blockquote>
+        <p class="trans">${d.para.zh}</p>
+        <ul class="notes">${notes}</ul>
+      </section>
+
+      <section class="sec">
+        <h3 class="sec__label">开口说 · 3 分钟</h3>
+        <div class="speak-box">
+          <p class="speak-box__q">${d.speak.q}</p>
+          <details><summary>参考说法</summary><div class="answer">${d.speak.model}</div></details>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h3 class="sec__label">自测 · 5 分钟</h3>
+        <ol class="quiz">${quiz}</ol>
+      </section>`;
+    main.appendChild(el);
+  });
+
+  // progress
+  const fill = document.getElementById('progressFill');
+  const update = () => {
+    const boxes = [...document.querySelectorAll('.done input')];
+    const done = boxes.filter(b => b.checked).length;
+    fill.style.width = (done / boxes.length * 100) + '%';
+    document.querySelectorAll('.chip').forEach(c => {
+      const box = boxes.find(b => b.dataset.day === c.dataset.day);
+      c.classList.toggle('is-done', !!(box && box.checked));
+    });
+  };
+  document.addEventListener('change', e => {
+    if (e.target.matches('.done input')) update();
+  });
+  update();
+
+  // appendix
+  const APP = [
+    { h:"会议发言万能句", items:[
+      ["Let me walk you through the new flow.","我带大家过一遍新流程。"],
+      ["The goal here is to improve visibility.","这个的目标是提升可见性。"],
+      ["My concern is that it may hurt conversion.","我担心它会拉低转化。"],
+      ["Can we align on the primary metric first?","能不能先对齐主指标？"],
+      ["That's a fair point. Let me add one thing.","有道理，我补充一点。"],
+      ["I'd suggest splitting this into two rounds.","我建议拆成两轮。"],
+      ["Let's park that and revisit after the test.","先搁置，测试后再回看。"],
+      ["To sum up, we're going with Option A.","总结一下，我们选 A 方案。"],
+      ["I'll own this and send an update by Friday.","这块我负责，周五前同步。"],
+      ["Let's take that offline.","这个我们会下再聊。"],
+      ["Any questions before we move on?","继续之前有问题吗？"],
+      ["I'll send a recap after the meeting.","会后我发一份纪要。"]
+    ]},
+    { h:"高频动词 24 个", items:[
+      ["review","评审、过一遍"],["walk through","逐页讲解"],["optimize","优化"],
+      ["remove","移除"],["move … to","移到"],["keep only","只保留"],
+      ["add","新增"],["adopt","采用"],["adjust","调整"],
+      ["split into","拆成"],["consolidate","合并"],["pin … to the top","置顶"],
+      ["prioritize","优先展示"],["reduce the frequency of","降低频次"],
+      ["align with","与……对齐"],["verify","验证"],["attribute … to","归因于"],
+      ["mitigate","缓解"],["clarify","明确"],["confirm","确认"],
+      ["follow up","跟进"],["loop in","拉进来同步"],["revise","修改"],["revisit","回看"]
+    ]},
+    { h:"容易读错的词", items:[
+      ["hypothesis","hy-POTH-uh-sis，重音第二音节"],
+      ["hypotheses","hy-POTH-uh-seez，复数尾音 /iːz/"],
+      ["consensus","kun-SEN-sus，不是 con-SEN-so"],
+      ["priority","pry-OR-uh-tee，重音第二音节"],
+      ["prioritize","pry-OR-uh-tyz"],
+      ["prominent","PROM-uh-nunt，重音第一音节"],
+      ["conversion","kun-VER-zhun，/ʒ/ 不是 /s/"],
+      ["colleague","KOL-eeg，两个音节，结尾是 /iːg/"],
+      ["schedule","SKE-jool（美）/ SHED-yool（英）"],
+      ["clarify","KLAIR-uh-fy"],
+      ["analysis","uh-NAL-uh-sis，重音第二音节"],
+      ["analyses","uh-NAL-uh-seez"]
+    ]},
+    { h:"每天 30 分钟怎么用", items:[
+      ["0–5 分钟","不看答案，先回忆昨天学的 5 个短语，说不出来再翻回去。"],
+      ["5–15 分钟","读当天短语，重点看 note 里的“为什么”，不要只背中文。"],
+      ["15–25 分钟","精读段落：先遮住中文自己翻译一遍，再对照；然后跟读 3 遍，注意 dropped / rose 的重音。"],
+      ["25–30 分钟","做自测，错的题在页面里标出来，第二天回看时优先复习。"]
+    ]}
+  ];
+
+  app.innerHTML = `
+    <h2>速查附录</h2>
+    <p class="appendix__sub">背不下来的时候，先背这四张表。会议前一天扫一遍，比临时抱佛脚有用。</p>
+    <div class="app-grid">
+      ${APP.map(b => `
+        <div class="app-block">
+          <h3>${b.h}</h3>
+          <ol>${b.items.map(it => `<li><span class="en">${it[0]}</span><br><span class="zh">${it[1]}</span></li>`).join('')}</ol>
+        </div>`).join('')}
+    </div>`;
+})();
+</script>
+</body>
+</html>

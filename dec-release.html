@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 评审英语实战手册 · Design Review for Dec Release</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#EAEEE7;
+    --card:#FBFCF7;
+    --surface-2:#F2F5EE;
+    --ink:#16211C;
+    --ink2:#3d444c;
+    --muted:#5A6A61;
+    --line:#C9D2C7;
+    --rule-soft:#DDE4D9;
+    --pine:#14483A;
+    --pine-2:#2C6B57;
+    --teal:#14483A;
+    --teal-soft:#e4f1ee;
+    --marker:#F3DE5E;
+    --marker-soft:rgba(243,222,94,.45);
+    --amber:#a2610b;
+    --amber-soft:#fbf1de;
+    --rose:#a33b3b;
+    --rose-soft:#fbeceb;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","SimSun",serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(20,72,58,.035) 31px 32px),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--marker-soft);}
+
+  /* ===== 顶部导航 ===== */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(234,238,231,.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{
+    max-width:1080px;margin:0 auto;padding:0 24px;
+    display:flex;align-items:center;gap:18px;height:58px;
+  }
+  .nav-brand{
+    font-family:var(--serif);font-weight:700;font-size:15px;
+    letter-spacing:.02em;color:var(--ink);white-space:nowrap;
+  }
+  .nav-brand em{font-style:normal;color:var(--pine);}
+  .nav-links{
+    display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;
+  }
+  .nav-links::-webkit-scrollbar{display:none;}
+  .nav-links a{
+    flex:0 0 auto;text-decoration:none;color:var(--muted);
+    font-size:13px;padding:6px 10px;border-radius:999px;white-space:nowrap;
+    transition:.2s;border:1px solid transparent;
+  }
+  .nav-links a:hover{color:var(--pine);border-color:var(--pine-2);}
+  .nav-links a.on{color:#EAF1EC;background:var(--pine);border-color:var(--pine);}
+
+  main{max-width:1080px;margin:0 auto;padding:0 24px 80px;}
+
+  /* ===== Hero ===== */
+  .hero{padding:56px 0 8px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--amber);font-weight:600;
+  }
+  .eyebrow i{width:22px;height:1px;background:var(--amber);display:block;}
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(30px,4.6vw,46px);line-height:1.25;
+    margin:16px 0 14px;letter-spacing:-.01em;font-weight:500;
+  }
+  h1 span{display:block;font-size:.52em;color:var(--muted);font-weight:600;margin-top:12px;letter-spacing:.01em;}
+  .lede{font-size:16px;color:var(--ink2);max-width:62ch;margin:0 0 26px;}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  .chip{
+    border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:5px 12px;font-size:12.5px;color:var(--ink2);
+  }
+  .chip b{color:var(--pine);font-weight:600;}
+
+  /* ===== 区块 ===== */
+  section{padding-top:56px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px;flex-wrap:wrap;}
+  .sec-no{font-family:var(--sans);font-size:12px;color:var(--pine-2);letter-spacing:.1em;font-weight:600;}
+  .sec-title{font-family:var(--serif);font-size:22px;font-weight:700;margin:0;}
+  .sec-desc{font-size:13.5px;color:var(--muted);margin-left:auto;}
+
+  /* ===== 会议素描 ===== */
+  .sketch{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+  .panel h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600;}
+  .proj{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);}
+  .proj:last-child{border-bottom:none;}
+  .proj .num{
+    flex:0 0 24px;height:24px;border-radius:7px;background:var(--teal-soft);
+    color:var(--pine);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .proj .tt{font-size:14.5px;font-weight:600;}
+  .proj .dd{font-size:13px;color:var(--muted);}
+  .who{font-size:13.5px;color:var(--ink2);line-height:1.9;}
+  .who em{font-style:normal;color:var(--muted);font-size:12.5px;}
+  .src{font-size:12.5px;color:var(--muted);margin-top:14px;}
+  .src a{color:var(--pine);text-decoration:none;border-bottom:1px solid var(--rule);}
+
+  /* ===== 流程脚本 ===== */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative;}
+  .step .k{font-size:11px;letter-spacing:.12em;color:var(--amber);font-weight:700;}
+  .step .h{font-size:15px;font-weight:700;margin:6px 0 8px;font-family:var(--serif);}
+  .step .en{font-size:13.5px;color:var(--pine);line-height:1.6;margin:0 0 6px;}
+  .step .zh{font-size:12.5px;color:var(--muted);margin:0;}
+
+  /* ===== 词卡 ===== */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;}
+  .fbtn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    padding:6px 13px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;transition:.18s;
+  }
+  .fbtn:hover{border-color:var(--pine-2);color:var(--pine);}
+  .fbtn.on{background:var(--pine);color:#EAF1EC;border-color:var(--pine);}
+  .search{
+    margin-left:auto;border:1px solid var(--line);background:var(--card);
+    border-radius:999px;padding:7px 14px;font-size:13px;font-family:inherit;color:var(--ink);
+    min-width:180px;outline:none;
+  }
+  .search:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(20,72,58,.1);}
+  .ghost{
+    border:1px dashed var(--rule);background:transparent;color:var(--pine-2);
+    padding:6px 13px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .ghost.on{background:var(--surface-2);border-style:solid;border-color:var(--pine-2);}
+
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+  .vcard{
+    background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 17px;
+    transition:transform .16s, box-shadow .16s, border-color .16s;
+  }
+  .vcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px -18px rgba(20,72,58,.3);border-color:var(--pine-2);}
+  .vtop{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;}
+  .vw{font-size:16.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em;}
+  .vipa{font-size:12px;color:var(--muted);font-family:"Inter",monospace;}
+  .vzh{font-size:13.5px;color:var(--pine);margin-top:2px;font-weight:500;}
+  .vex{font-size:13.5px;color:var(--ink2);margin:10px 0 2px;line-height:1.65;}
+  .vex b{background:var(--amber-soft);color:#7d4b06;font-weight:600;padding:0 2px;border-radius:3px;}
+  .vexzh{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6;}
+  .vfoot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);}
+  .vtime{font-size:11.5px;color:#a8a399;font-family:"Inter",monospace;}
+  .vg{font-size:11px;color:var(--muted);background:#f4efe5;border-radius:5px;padding:2px 7px;}
+
+  body.hidezh .vzh, body.hidezh .vexzh{filter:blur(5px);transition:filter .2s;}
+  body.hidezh .vcard:hover .vzh, body.hidezh .vcard:hover .vexzh,
+  body.hidezh .vcard.revealed .vzh, body.hidezh .vcard.revealed .vexzh{filter:none;}
+
+  /* ===== 句型 ===== */
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .pgroup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+  .pgroup h4{font-family:var(--serif);font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+  .pgroup h4 i{width:6px;height:6px;border-radius:50%;background:var(--amber);display:block;}
+  .pline{padding:9px 0;border-bottom:1px dashed var(--line);}
+  .pline:last-child{border-bottom:none;padding-bottom:0;}
+  .pzh{font-size:12.5px;color:var(--muted);margin:0;}
+  .pen{font-size:14px;color:var(--ink);margin:2px 0 0;font-weight:500;line-height:1.55;}
+  .pen u{text-decoration:none;border-bottom:2px solid var(--rule);padding-bottom:1px;}
+
+  /* ===== 对话拆解 ===== */
+  .dlg{background:var(--card);border:1px solid var(--line);border-radius:15px;margin-bottom:16px;overflow:hidden;}
+  .dlg-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 20px;background:var(--surface-2);border-bottom:1px solid var(--line);}
+  .dlg-top .n{font-family:var(--sans);font-size:11px;color:#EAF1EC;background:var(--pine);border-radius:5px;padding:2px 7px;}
+  .dlg-top .t{font-size:14.5px;font-weight:700;font-family:var(--serif);}
+  .dlg-top .tm{font-size:11.5px;color:var(--muted);font-family:var(--sans);margin-left:auto;}
+  .dlg-body{padding:8px 20px 16px;}
+  .turn{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);}
+  .turn:last-child{border-bottom:none;}
+  .spk{font-size:11.5px;color:var(--pine);font-weight:600;line-height:1.5;padding-top:2px;}
+  .den{font-size:14px;color:var(--ink);margin:0;line-height:1.6;}
+  .den b{font-weight:600;background:var(--teal-soft);padding:0 3px;border-radius:3px;}
+  .dzh{font-size:12.5px;color:var(--muted);margin:3px 0 0;}
+  body.hidezh .dzh{filter:blur(5px);}
+  body.hidezh .turn:hover .dzh{filter:none;}
+  .takeaway{display:flex;flex-wrap:wrap;gap:7px;padding:12px 20px 16px;background:var(--card);border-top:1px solid var(--line);}
+  .takeaway .lb{font-size:11.5px;color:var(--pine-2);font-weight:700;letter-spacing:.06em;}
+  .tk{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 9px;color:var(--ink2);}
+
+  /* ===== 发音 ===== */
+  .pron{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .pbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
+  .pbox h4{font-family:var(--serif);font-size:15px;margin:0 0 4px;}
+  .pbox .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;}
+  .prow{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;}
+  .prow:last-child{border-bottom:none;}
+  .prow .a{font-size:13.5px;color:var(--ink2);}
+  .prow .ar{font-size:13.5px;color:var(--pine);font-weight:600;}
+  .prow .n{font-size:11.5px;color:#a8a399;margin-left:auto;font-family:"Inter",monospace;}
+  .warn{background:var(--rose-soft);border:1px solid #eed6d4;}
+  .warn h4{color:var(--rose);}
+  .warn .prow .ar{color:var(--rose);}
+
+  /* ===== 测验 ===== */
+  .quizbox{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:22px;}
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:12px;}
+  .qscore{font-size:13px;color:var(--muted);}
+  .qscore b{color:var(--pine);font-size:16px;}
+  .qitem{padding:16px 0;border-bottom:1px dashed var(--line);}
+  .qitem:last-child{border-bottom:none;padding-bottom:0;}
+  .qtext{font-size:14.5px;font-weight:600;margin:0 0 10px;line-height:1.6;}
+  .qtext span{color:var(--muted);font-weight:400;font-size:12.5px;display:block;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opt{
+    border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 13px;
+    font-size:13px;font-family:inherit;color:var(--ink2);cursor:pointer;transition:.15s;text-align:left;
+  }
+  .opt:hover{border-color:var(--pine-2);color:var(--pine);}
+  .opt.right{background:var(--teal-soft);border-color:var(--pine);color:var(--pine);font-weight:600;}
+  .opt.wrong{background:var(--rose-soft);border-color:var(--rose);color:var(--rose);}
+  .qwhy{font-size:12.5px;color:var(--muted);margin:9px 0 0;display:none;}
+  .qwhy.show{display:block;}
+
+  /* ===== 速查 + 练习 ===== */
+  .twocol{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;}
+  table.cheat{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);}
+  table.cheat th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line);}
+  table.cheat td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:top;}
+  table.cheat td span.w{font-weight:600;color:var(--ink);}
+  table.cheat td span.i{color:#a8a399;font-size:11.5px;font-family:"Inter",monospace;}
+  table.cheat td span.z{color:var(--ink2);}
+  .plan{counter-reset:pl;}
+  .plan .pi{display:flex;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line);}
+  .plan .pi:last-child{border-bottom:none;}
+  .plan .pn{
+    flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--pine);color:var(--pine);
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .plan .pt{font-size:13.5px;color:var(--ink2);}
+  .plan .pt b{color:var(--ink);}
+
+  footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);}
+  footer a{color:var(--pine);text-decoration:none;}
+
+  @media (max-width:860px){
+    .sketch,.pron,.twocol{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .pgrid{grid-template-columns:1fr;}
+    .turn{grid-template-columns:1fr;gap:4px;}
+    .spk{padding-top:0;}
+    .nav-brand{display:none;}
+    main{padding:0 16px 64px;}
+  }
+  @media (max-width:560px){
+    .steps{grid-template-columns:1fr;}
+    .sec-desc{display:none;}
+    .search{width:100%;margin-left:0;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<nav class="nav">
+  <div class="nav-in">
+    <div class="nav-brand">UI Review <em>English</em></div>
+    <div class="nav-links">
+      <a href="#sketch" class="on">会议素描</a>
+      <a href="#steps">评审六步</a>
+      <a href="#words">核心词卡</a>
+      <a href="#patterns">万能句型</a>
+      <a href="#dialogues">对话拆解</a>
+      <a href="#pron">发音陷阱</a>
+      <a href="#quiz">自测</a>
+      <a href="#cheat">速查练习</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="eyebrow"><i></i><span>Design Review · 2026-11-27</span></div>
+  <h1>看懂一场 UI 设计评审会
+    <span>从 Design Review for Dec Release 里，拆出你能听、能说的 57 个词与 28 个句式</span>
+  </h1>
+  <p class="lede">这场会 79 分钟，4 个项目，全程英文。它的语言其实高度重复：讲问题、讲方案、放对比、请人提问、被质疑、给建议、收尾。把这几步的句子背下来，下次评审你就能开口。</p>
+  <div class="meta">
+    <div class="chip"><span>会议 <b>Design Review for Dec Release</b></span></div>
+    <div class="chip"><span>时长 <b>1h18m</b></span></div>
+    <div class="chip"><span>项目 <b>4 个</b></span></div>
+    <div class="chip"><span>主持 <b>Chenyin Jin（金晨音）</b></span></div>
+  </div>
+</header>
+
+<!-- ===== 01 会议素描 ===== -->
+<section id="sketch">
+  <div class="sec-head">
+    <div class="sec-no">01</div>
+    <h2 class="sec-title">会议素描：先知道大家在聊什么</h2>
+    <div class="sec-desc"><span>听不懂往往不是词的问题，是不知道流程</span></div>
+  </div>
+
+  <div class="sketch">
+    <div class="panel">
+      <h3><span>四个项目</span></h3>
+      <div class="proj">
+        <div class="num"><span>1</span></div>
+        <div>
+          <div class="tt"><span>Live Tracker 信息层级 + 实时时间一致性</span></div>
+          <div class="dd"><span>页面太“吵”：banner 太重、粗细体到处用、信息重复。要做视觉层级与跨页面状态统一</span></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="num"><span>2</span></div>
+        <div>
+          <div class="tt"><span>Eurostar 填写页简化</span></div>
+          <div class="dd"><span>会员卡几乎没人用、儿童 4 岁以下免费等信息太占地方，重排信息密度</span></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="num"><span>3</span></div>
+        <div>
+          <div class="tt"><span>UK Split Tickets 可见性</span></div>
+          <div class="dd"><span>用户不知道 split ticket 是什么；右侧栏要讲清价格怎么拆、省了多少</span></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="num"><span>4</span></div>
+        <div>
+          <div class="tt"><span>座位图改版</span></div>
+          <div class="dd"><span>座位图标太小、可售状态太浅、只能看到一小块地图。改图标、改图例、改选座流程</span></div>
+        </div>
+      </div>
+      <div class="src"><span>来源：<a href="https://trip.larkenterprise.com/docx/EhsNdtlXboLaMZxfzBkc8NoKnnh" target="_blank" rel="noopener">智能纪要 · Design Review for Dec Release on Nov 27, 2026</a></span></div>
+    </div>
+
+    <div class="panel">
+      <h3><span>谁在说话</span></h3>
+      <div class="who">
+        <span><b>Chenyin Jin（金晨音）</b>　主持人，开场、串场、收尾<br><em>host / facilitator</em></span>
+      </div>
+      <div class="who" style="margin-top:10px;">
+        <span><b>Samuel Matos</b>　最活跃的提问者，负责挑逻辑漏洞<br><em>the challenger</em></span>
+      </div>
+      <div class="who" style="margin-top:10px;">
+        <span><b>Tansel Türünz</b>　英文表达最完整，讲研究与方案<br><em>the storyteller</em></span>
+      </div>
+      <div class="who" style="margin-top:10px;">
+        <span><b>Shengzhi Jin（金晟志）</b>、<b>Shuyu Bai（白舒雨）</b>　项目讲者<br><em>presenters</em></span>
+      </div>
+      <div class="who" style="margin-top:10px;">
+        <span><b>KASHIF IFTIKHAR</b>　提研究口径问题<br><em>research-minded</em></span>
+      </div>
+      <div class="who" style="margin-top:10px;">
+        <span><b>Rainnie Ruan（阮子昕）</b>　伦敦新实习生，开场自我介绍<br><em>new joiner</em></span>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:16px 0 0;border-top:1px dashed var(--line);padding-top:12px;"><span>口语特征：英国办公室 + 中国团队混合，语速快、省略多（kind of / gonna / cuz），还有不少“半句就停”的自我修正。别逐词听，抓关键词。</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 评审六步 ===== -->
+<section id="steps">
+  <div class="sec-head">
+    <div class="sec-no">02</div>
+    <h2 class="sec-title">一场评审的六个动作</h2>
+    <div class="sec-desc"><span>把流程当剧本，每步背一句就够用</span></div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="k"><span>STEP 1</span></div>
+      <div class="h"><span>开场与串场</span></div>
+      <p class="en"><span>Let me share my screen. The first one is a project from my side.</span></p>
+      <p class="zh"><span>我来共享屏幕。第一个是我这边的项目。</span></p>
+    </div>
+    <div class="step">
+      <div class="k"><span>STEP 2</span></div>
+      <div class="h"><span>交代背景</span></div>
+      <p class="en"><span>I'd like to give you a little bit of scope about what we've been doing.</span></p>
+      <p class="zh"><span>我先简单说一下背景。</span></p>
+    </div>
+    <div class="step">
+      <div class="k"><span>STEP 3</span></div>
+      <div class="h"><span>讲问题</span></div>
+      <p class="en"><span>Right now, the page is kind of messy and cluttered.</span></p>
+      <p class="zh"><span>现在这个页面有点乱、信息挤在一起。</span></p>
+    </div>
+    <div class="step">
+      <div class="k"><span>STEP 4</span></div>
+      <div class="h"><span>讲方案 + 对比</span></div>
+      <p class="en"><span>So for the design solution, I would make the banner more quiet. You can see the before and after.</span></p>
+      <p class="zh"><span>方案上，我会把 banner 做得更“安静”。这是改前改后的对比。</span></p>
+    </div>
+    <div class="step">
+      <div class="k"><span>STEP 5</span></div>
+      <div class="h"><span>收反馈 / 被质疑</span></div>
+      <p class="en"><span>Does anyone have any questions? — That's a tricky question. I understand your point.</span></p>
+      <p class="zh"><span>大家有问题吗？— 这个问题挺棘手。我理解你的点。</span></p>
+    </div>
+    <div class="step">
+      <div class="k"><span>STEP 6</span></div>
+      <div class="h"><span>收尾交接</span></div>
+      <p class="en"><span>That's pretty much it from my side. Thank you for your suggestions.</span></p>
+      <p class="zh"><span>我这边就这些。谢谢大家的建议。</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 核心词卡 ===== -->
+<section id="words">
+  <div class="sec-head">
+    <div class="sec-no">03</div>
+    <h2 class="sec-title">核心词卡</h2>
+    <div class="sec-desc"><span>全部出自这场会，点卡片可看中文</span></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="fbtn on" data-g="all"><span>全部</span></button>
+    <button class="fbtn" data-g="process"><span>会议流程</span></button>
+    <button class="fbtn" data-g="visual"><span>视觉与界面</span></button>
+    <button class="fbtn" data-g="ui"><span>组件与交互</span></button>
+    <button class="fbtn" data-g="research"><span>研究与数据</span></button>
+    <button class="fbtn" data-g="talk"><span>态度与评价</span></button>
+    <button class="ghost" id="hideZh"><span>遮住中文自测</span></button>
+    <input class="search" id="vsearch" type="text" placeholder="搜单词 / 中文…">
+  </div>
+  <div class="vgrid" id="vgrid"></div>
+  <p style="font-size:12px;color:var(--muted);margin-top:14px;"><span>共 <b id="vcount">0</b> 张卡。语音识别有少量错词，例句已按语义轻度修正，保留原话的说法和语序。</span></p>
+</section>
+
+<!-- ===== 04 万能句型 ===== -->
+<section id="patterns">
+  <div class="sec-head">
+    <div class="sec-no">04</div>
+    <h2 class="sec-title">万能句型库</h2>
+    <div class="sec-desc"><span>换掉名词就能用在你的项目上</span></div>
+  </div>
+
+  <div class="pgrid">
+    <div class="pgroup">
+      <h4><i></i><span>开场 / 串场</span></h4>
+      <div class="pline"><p class="pzh"><span>我来共享屏幕。</span></p><p class="pen"><span>Let me <u>share my screen</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>第一个是我这边的项目。</span></p><p class="pen"><span>The first one is <u>a project from my side</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我们进入下一个部分。</span></p><p class="pen"><span>OK, so let's <u>move on to</u> the next part.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我把时间交给下一位分享人。</span></p><p class="pen"><span>I'd like to <u>hand it off to</u> the next presenter.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我这边就讲这些。</span></p><p class="pen"><span>That's <u>pretty much it from my side</u>.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>交代背景</span></h4>
+      <div class="pline"><p class="pzh"><span>我先简单说一下背景。</span></p><p class="pen"><span>I'd like to give you <u>a little bit of scope</u> about what we've been doing.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我们之前的假设是……</span></p><p class="pen"><span>Our <u>assumption</u> was that …</span></p></div>
+      <div class="pline"><p class="pzh"><span>这是我们在上次 UK 会上定下来的。</span></p><p class="pen"><span>It was a decision we <u>landed on</u> during our last offsite.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我们做了几轮访谈来验证。</span></p><p class="pen"><span>We ran a few interviews to <u>validate</u> it.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>讲问题</span></h4>
+      <div class="pline"><p class="pzh"><span>先看我们现在的问题。</span></p><p class="pen"><span>So first, we can <u>see the problem we have</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>现在这个页面有点乱。</span></p><p class="pen"><span>Right now, the page is <u>kind of messy and cluttered</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>用户没法把注意力放在主流程上。</span></p><p class="pen"><span>Users <u>can't really focus on</u> the journey itself.</span></p></div>
+      <div class="pline"><p class="pzh"><span>信息显得有点挤。</span></p><p class="pen"><span>The information <u>feels a little bit crowded</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>这块会误导用户。</span></p><p class="pen"><span>This part is <u>a bit misleading</u>.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>讲目标与方案</span></h4>
+      <div class="pline"><p class="pzh"><span>为了解决这些问题，我们希望页面不要那么密。</span></p><p class="pen"><span>So, <u>to fix these problems</u>, we want to make the page <u>feel less dense</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>方案上，我会先把顶部 banner 做“安静”一点。</span></p><p class="pen"><span>For the design solution, I would make the top banner <u>more quiet</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我想建立更清晰的视觉层级。</span></p><p class="pen"><span>I want to create <u>clearer visual levels</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>核心部分突出，其他弱化。</span></p><p class="pen"><span>The core part <u>stands out more</u>, and the other things <u>just fade out</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>你可以看到改前改后的对比。</span></p><p class="pen"><span>You can see <u>the before and after</u>.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>邀请反馈 / 提问</span></h4>
+      <div class="pline"><p class="pzh"><span>这部分大家有问题或想讨论的吗？</span></p><p class="pen"><span><u>Does anyone have any questions</u> or anything to discuss about this part?</span></p></div>
+      <div class="pline"><p class="pzh"><span>有任何反馈都可以说。</span></p><p class="pen"><span>Please <u>share any feedback</u>, any questions, anything.</span></p></div>
+      <div class="pline"><p class="pzh"><span>能说一下访谈的用户画像吗？</span></p><p class="pen"><span>Can you share what <u>the user profile</u> was for the interviews?</span></p></div>
+      <div class="pline"><p class="pzh"><span>我想确认一下，这是 tab 还是锚点？</span></p><p class="pen"><span>Just to understand — <u>is this a tab or an anchor</u>?</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>委婉质疑 / 给建议</span></h4>
+      <div class="pline"><p class="pzh"><span>我明白你的点，但是……</span></p><p class="pen"><span><u>I understand your point</u>, but …</span></p></div>
+      <div class="pline"><p class="pzh"><span>我完全同意，不过我想说的是……</span></p><p class="pen"><span>I <u>completely agree, 100 percent</u>. But my point is …</span></p></div>
+      <div class="pline"><p class="pzh"><span>至少对我来说，这里有点让人困惑。</span></p><p class="pen"><span><u>At least for me, it feels a bit confusing</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>要么完全去掉，要么说清哪个是哪个。</span></p><p class="pen"><span>It's <u>either remove it completely, or show exactly which is which</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>个人而言我更倾向第二个。</span></p><p class="pen"><span><u>Personally, I would prefer</u> the second one.</span></p></div>
+      <div class="pline"><p class="pzh"><span>这只是个想法，不一定和你的方案相关。</span></p><p class="pen"><span>It's <u>just an idea that I'm sharing</u>, so it's not related to what you're showing.</span></p></div>
+      <div class="pline"><p class="pzh"><span>技术上可行不可行还要确认。</span></p><p class="pen"><span>I'm <u>not sure how feasible that will be</u> — we need to check.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>回应与收尾</span></h4>
+      <div class="pline"><p class="pzh"><span>这个问题挺棘手的。</span></p><p class="pen"><span>I think that's <u>a tricky question</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>我理解你的顾虑。</span></p><p class="pen"><span>Yes, <u>I understand your point</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>同意，我们按这个方向改。</span></p><p class="pen"><span>Yes, <u>I agree</u>. Let's go with that.</span></p></div>
+      <div class="pline"><p class="pzh"><span>这个得测一下才知道。</span></p><p class="pen"><span>We <u>need to test it for sure</u>.</span></p></div>
+      <div class="pline"><p class="pzh"><span>谢谢大家的建议。</span></p><p class="pen"><span>Thank you for <u>your suggestions</u>.</span></p></div>
+    </div>
+
+    <div class="pgroup">
+      <h4><i></i><span>救场三句（听不懂时）</span></h4>
+      <div class="pline"><p class="pzh"><span>不好意思，能再说一遍吗？</span></p><p class="pen"><span>Sorry, <u>could you say that again</u>?</span></p></div>
+      <div class="pline"><p class="pzh"><span>我确认一下我理解得对不对。</span></p><p class="pen"><span>Let me make sure I got it — <u>you mean …</u>?</span></p></div>
+      <div class="pline"><p class="pzh"><span>你的声音有点远，听不太清。</span></p><p class="pen"><span>Your voice is <u>a bit far</u>, I can't hear you very well.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 对话拆解 ===== -->
+<section id="dialogues">
+  <div class="sec-head">
+    <div class="sec-no">05</div>
+    <h2 class="sec-title">对话拆解</h2>
+    <div class="sec-desc"><span>五段真实交锋，看句子怎么落地</span></div>
+  </div>
+
+  <!-- 对话 1 -->
+  <div class="dlg">
+    <div class="dlg-top"><span class="n">01</span><span class="t">新人开场：30 秒自我介绍模板</span><span class="tm">00:02:01</span></div>
+    <div class="dlg-body">
+      <div class="turn">
+        <div class="spk"><span>Rainnie</span></div>
+        <div>
+          <p class="den"><span>So, hi everyone. I'm Rainie, and I'm also Zixin — you can call me Rainie. So, I'm the <b>new intern based in London</b>, and it's really nice to meet you all here. And I'm <b>really looking forward to</b> getting to know everyone and working with you guys. So, <b>if you ever need any support</b> with local research or localization in the UK, <b>feel free to reach out to me</b>. I'm really happy to help. Thank you.</span></p>
+          <p class="dzh"><span>大家好，我是 Rainie，也可以叫我 Zixin。我是伦敦办公室的新实习生，很高兴见到大家，也很期待认识各位、和大家一起工作。如果你们在英国的本地调研或本地化方面需要支持，随时找我，我很乐意帮忙。谢谢。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="lb">带走</span><span class="tk">new intern based in London</span><span class="tk">looking forward to</span><span class="tk">feel free to reach out to me</span></div>
+  </div>
+
+  <!-- 对话 2 -->
+  <div class="dlg">
+    <div class="dlg-top"><span class="n">02</span><span class="t">最标准的“问题→方案”讲法</span><span class="tm">00:03:02 – 00:04:44</span></div>
+    <div class="dlg-body">
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>So, I have some updated design for the live tracker. One part is about the <b>hierarchy improvements</b>, and the other one is about the <b>lifetime updates consistency</b> throughout the whole platform.</span></p>
+          <p class="dzh"><span>我为 live tracker 做了一版新设计。一部分是信息层级的优化，另一部分是全平台的实时状态一致性。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>Right now, at this page, it's <b>kind of messy and cluttered</b>. For example, the top banner is too heavy, and it <b>grabs attention first</b>. So users can't really focus on the journey itself. Also, we have multiple repeated on-time information on the top and also in the journey, so the information <b>feels a little bit crowded</b>. And we use bold text everywhere, so it feels like you can't focus on what's really important.</span></p>
+          <p class="dzh"><span>现在这个页面有点乱、信息挤在一起。比如顶部 banner 太重，第一眼就把注意力抢走了，用户没法专注在行程本身。另外准点信息在顶部和行程里重复出现，信息显得有点拥挤。加上到处都在用粗体，结果就是看不出什么最重要。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>So, <b>to fix these problems</b>, we want to make the page <b>feel less dense</b>, so users can focus on the core journey part. For the design solution, first, I would make the top banner <b>more quiet</b>, instead of very loud on the top with a lot of color. And for the journey part, I want to create <b>clearer visual levels</b>, so the key stops and time should be <b>on the top priority</b>, then the platform and status, and then the intermediate stops.</span></p>
+          <p class="dzh"><span>所以为了解决这些问题，我们希望页面别那么密，让用户专注在核心行程上。方案上，首先我会把顶部 banner 做得更“安静”，而不是颜色很多、特别吵。行程部分我想建立更清晰的层级：关键站点和时间优先级最高，然后是平台和状态，最后是中间站。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>We can see <b>the before and after</b>, like a contrast, to see how it's changed. So basically, the core journey part <b>stands out more</b>, and the other things <b>just fade out</b>. And for the delay scenario, in the before version we had this alert color everywhere, so users might feel negative and <b>too alarming</b>. After, we just keep everything a little bit <b>low key</b>, and make the time change stand out.</span></p>
+          <p class="dzh"><span>可以看改前改后的对比。基本上就是核心行程更突出，其他内容弱化下去。延误场景也一样：改之前到处是警示色，用户会觉得负面、太紧张；改之后整体低调一点，只让变化的时间突出。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="lb">带走</span><span class="tk">one part is about… the other one is about…</span><span class="tk">kind of messy and cluttered</span><span class="tk">to fix these problems, we want to…</span><span class="tk">stands out / fades out</span></div>
+  </div>
+
+  <!-- 对话 3 -->
+  <div class="dlg">
+    <div class="dlg-top"><span class="n">03</span><span class="t">被质疑到达成一致：评审里最重要的一段</span><span class="tm">00:13:33 – 00:19:38</span></div>
+    <div class="dlg-body">
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>What happens if there's a <b>different status</b> for departure and another one for arrival? It's delayed at departure, but then arrival is <b>on time</b>. How does it work with the time breakdown?</span></p>
+          <p class="dzh"><span>如果出发和到达的状态不一样呢？出发晚点、到达准点，时间拆解怎么处理？</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>I think <b>that's a tricky question</b>. <b>It depends on how we define</b> this status — if it's based on departure or arrival. I think it should be the same logic as, for example, on this order details page.</span></p>
+          <p class="dzh"><span>这个问题挺棘手。取决于我们怎么定义这个状态——按出发算还是按到达算。我觉得应该和订单详情页那套逻辑保持一致。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>Yeah, but this one is more like a <b>support icon</b>, right? Once you move to the other page, you don't have any other support — this is the only status you can read. From a user perspective, if they see "it's on time" — <b>what is on time?</b> The user <b>cannot guess the logic</b>. So just <b>to keep that in mind</b>. At least for me, <b>it feels a bit confusing</b>.</span></p>
+          <p class="dzh"><span>是，但这个更像是个辅助图标吧？到了另一个页面就没有别的支撑信息了，只能看到这一个状态。用户视角下，看到“准点”——什么是准点？用户不可能猜到背后的逻辑。所以这一点要记着。至少对我来说，这里有点让人困惑。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>Yeah, I think that <b>makes sense</b> — this confusion. Maybe we can do something with the time showing here, give it some <b>color coding</b>. But my thought is, at this step <b>the focus should be on</b> the seat selection down below. When users select their seats, they will eventually come to the summary page, where they can still see a very clear representation of the status of each departure and arrival time.</span></p>
+          <p class="dzh"><span>嗯，你说得有道理，这个困惑是存在的。也许我们可以在时间展示上做点处理，加点颜色编码。但我的想法是，这一步的重点应该在下面的选座上。用户选完座最终会到汇总页，那里仍然能清楚看到出发和到达各自的状态。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>I <b>completely agree, 100 percent</b>. But my point is — we decided to remove it, technically the user doesn't need that information. <b>I'm fine with that</b>. But since you decided to put this back, I think the way we put it back is <b>a bit misleading</b>. So it's <b>either remove it completely, or show exactly which is which</b>.</span></p>
+          <p class="dzh"><span>我完全同意。但我的点是——我们当初是决定去掉的，从技术上讲用户不需要这个信息，这我没意见。可既然你要加回来，加回来的方式有点误导。所以要么完全去掉，要么说清哪个是哪个。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>Yes, <b>I understand your point</b>. I think we can try. Actually, the problem for the live version now is that if there's a delay, the time shown here would still be the <b>scheduled time</b>. That might be the biggest problem, so at least we should fix that. As long as we're showing the correct time, it's maybe not that important if we let the user know at this step.</span></p>
+          <p class="dzh"><span>是，我理解你的点。我们可以试试。其实线上现在最大的问题是：如果有延误，这里显示的仍然是计划时间，这可能是最严重的问题，至少要修掉。只要时间是对的，这一步要不要告诉用户状态也许没那么重要。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>Agree, because this is just an <b>intermediate screen</b>. If we haven't heard this from any users, <b>I'd just remove it completely from this step</b>.</span></p>
+          <p class="dzh"><span>同意，因为这只是一个中间页。如果没有用户反馈过这个需求，我会直接在这一步彻底去掉。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Chenyin</span></div>
+        <div>
+          <p class="den"><span>Yes, <b>I agree</b>.</span></p>
+          <p class="dzh"><span>好，同意。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="lb">交锋逻辑</span><span class="tk">认可 → 提问</span><span class="tk">认可 → 但坚持问题</span><span class="tk">给两个选项，逼出结论</span><span class="tk">"I completely agree, but…" 是最好用的软化句式</span></div>
+  </div>
+
+  <!-- 对话 4 -->
+  <div class="dlg">
+    <div class="dlg-top"><span class="n">04</span><span class="t">研究驱动的开场：先说背景再给方案</span><span class="tm">00:27:00 – 00:28:35</span></div>
+    <div class="dlg-body">
+      <div class="turn">
+        <div class="spk"><span>Tansel</span></div>
+        <div>
+          <p class="den"><span>So, I would like to give you <b>a little bit of scope</b> about what we've been doing for the last couple of weeks. We've been focusing on <b>long-distance</b> in UK rail. It was <b>a decision we just landed on</b> during our last <b>offsite</b> in the UK. Darius from the UK office was focusing on all the interviews — <b>conducting interviews with users</b>, trying to <b>understand their motivation</b>. Especially for long-distance journeys: what they're looking for, what kind of information we need to provide, what we're missing.</span></p>
+          <p class="dzh"><span>我先简单说一下过去几周我们在做什么。我们聚焦英国铁路的长途场景。这是上次英国线下会定下来的方向。伦敦办公室的 Darius 负责所有访谈——做用户访谈、理解他们的动机，尤其是长途出行：他们在找什么、我们需要提供什么信息、我们缺了什么。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Tansel</span></div>
+        <div>
+          <p class="den"><span>I think <b>our assumption was</b> that split tickets would be known by most of the UK rail travelers. But during our interviews, my team and I noticed that's <b>not the truth</b> about split tickets overall.</span></p>
+          <p class="dzh"><span>我们原本的假设是：大部分英国铁路旅客都懂 split ticket。但访谈中我和团队发现，事实并非如此。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>Just for them to hear from some users, like <b>a few of their pain points</b>. I think that would be interesting.</span></p>
+          <p class="dzh"><span>让大家听听用户的原话，比如他们的一些痛点，我觉得会很有价值。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="lb">带走</span><span class="tk">give you a little bit of scope</span><span class="tk">a decision we landed on</span><span class="tk">conduct interviews with users</span><span class="tk">our assumption was… but it's not the truth</span></div>
+  </div>
+
+  <!-- 对话 5 -->
+  <div class="dlg">
+    <div class="dlg-top"><span class="n">05</span><span class="t">座位图讲者：一句话讲清"为什么现在不行"</span><span class="tm">00:49:30</span></div>
+    <div class="dlg-body">
+      <div class="turn">
+        <div class="spk"><span>Shuyu</span></div>
+        <div>
+          <p class="den"><span>Today I want to share <b>a redesign of our seat map</b>. We all know the seat map is <b>a key screen</b> where users decide which seats to book. Looking at what we are today — <b>honestly, if we hand our users this map, I think they will get lost</b>. So the problems are pretty basic. One, the seat icons and numbers are too small to read, and the available states are too light, so you <b>cannot really tell which seats you can pick</b>. Two, you can only see a small part of the map at once, so you have to scroll more to find your seats. Three, we just copy whatever these suppliers sent us — <b>we had no rules of our own</b>, so the map felt like raw data, not a tool for picking a seat.</span></p>
+          <p class="dzh"><span>今天我想分享座位图改版。大家都知道座位图是用户决定选哪个座的关键页面。看看我们现在的样子——说实话，把这个图交给用户，我觉得他们会迷路。问题很基础：一，座位图标和编号太小看不清，可选状态太浅，分不清哪些能选；二，一次只能看到一小块地图，得不停滚动找座位；三，我们只是照搬供应商给的图，没有自己的规则，所以这张图像原始数据，而不是一个选座工具。</span></p>
+        </div>
+      </div>
+      <div class="turn">
+        <div class="spk"><span>Samuel</span></div>
+        <div>
+          <p class="den"><span>For the UI of the seat, <b>I would go with the simplest one</b>. It's easier, and especially avoid these situations — when the number is bigger, you're kind of <b>clashing with the seat illustration</b>. So a <b>more clean and simple</b> one.</span></p>
+          <p class="dzh"><span>座位 UI 上我会选最简单的那个。更好用，尤其能避免右边那种情况：数字一大，就和座位图形打架。所以要更干净、更简单的方案。</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway"><span class="lb">带走</span><span class="tk">honestly, if we hand users this, they will get lost</span><span class="tk">the problems are pretty basic</span><span class="tk">I would go with the simplest one</span></div>
+  </div>
+</section>
+
+<!-- ===== 06 发音 ===== -->
+<section id="pron">
+  <div class="sec-head">
+    <div class="sec-no">06</div>
+    <h2 class="sec-title">发音与听力陷阱</h2>
+    <div class="sec-desc"><span>听不懂，多数时候是这些地方被“吃掉”了</span></div>
+  </div>
+
+  <div class="pron">
+    <div class="pbox">
+      <h4><span>缩读：听得懂才跟得上</span></h4>
+      <p class="sub"><span>会议里几乎没有人把每个词读全。</span></p>
+      <div class="prow"><span class="a"><span>kind of</span></span><span class="ar"><span>kinda</span></span><span class="n"><span>/ˈkaɪndə/</span></span></div>
+      <div class="prow"><span class="a"><span>want to</span></span><span class="ar"><span>wanna</span></span><span class="n"><span>/ˈwɒnə/</span></span></div>
+      <div class="prow"><span class="a"><span>going to</span></span><span class="ar"><span>gonna</span></span><span class="n"><span>/ˈɡənə/</span></span></div>
+      <div class="prow"><span class="a"><span>let me</span></span><span class="ar"><span>lemme</span></span><span class="n"><span>/ˈlemi/</span></span></div>
+      <div class="prow"><span class="a"><span>because</span></span><span class="ar"><span>cuz</span></span><span class="n"><span>/kəz/</span></span></div>
+      <div class="prow"><span class="a"><span>what do you think</span></span><span class="ar"><span>whaddya think</span></span><span class="n"><span>/ˈwɒdʒə/</span></span></div>
+      <div class="prow"><span class="a"><span>I would like to</span></span><span class="ar"><span>I'd like to</span></span><span class="n"><span>/aɪd laɪk tə/</span></span></div>
+    </div>
+
+    <div class="pbox">
+      <h4><span>连读：三句最常听到的</span></h4>
+      <p class="sub"><span>斜线处不停顿，读成一串。</span></p>
+      <div class="prow"><span class="a"><span>Does anyone have any questions?</span></span></div>
+      <p style="font-size:13px;color:var(--teal);margin:0 0 10px;font-family:'Inter',monospace;"><span>dʌz‿ˈeniwʌn hæv‿ˈeni ˈkwestʃənz</span></p>
+      <div class="prow"><span class="a"><span>Can I share my screen?</span></span></div>
+      <p style="font-size:13px;color:var(--teal);margin:0 0 10px;font-family:'Inter',monospace;"><span>kə‿naɪ ʃeə maɪ skriːn</span></p>
+      <div class="prow"><span class="a"><span>Let me show you the before and after.</span></span></div>
+      <p style="font-size:13px;color:var(--teal);margin:0;font-family:'Inter',monospace;"><span>lemɪ ʃəʊ jə ðə bɪˈfɔːr‿ən‿ˈɑːftə</span></p>
+    </div>
+
+    <div class="pbox">
+      <h4><span>重音：读错就听不出</span></h4>
+      <p class="sub"><span>大写音节重读。</span></p>
+      <div class="prow"><span class="a"><span>hierarchy</span></span><span class="ar"><span>HIGH-er-ar-kee</span></span><span class="n"><span>/ˈhaɪərɑːrki/</span></span></div>
+      <div class="prow"><span class="a"><span>design</span></span><span class="ar"><span>di-ZINE</span></span><span class="n"><span>/dɪˈzaɪn/</span></span></div>
+      <div class="prow"><span class="a"><span>assumption</span></span><span class="ar"><span>a-SUMP-shun</span></span><span class="n"><span>/əˈsʌmpʃn/</span></span></div>
+      <div class="prow"><span class="a"><span>competitor</span></span><span class="ar"><span>com-PET-i-tor</span></span><span class="n"><span>/kəmˈpetɪtə/</span></span></div>
+      <div class="prow"><span class="a"><span>departure</span></span><span class="ar"><span>de-PAR-ture</span></span><span class="n"><span>/dɪˈpɑːtʃə/</span></span></div>
+      <div class="prow"><span class="a"><span>feasible</span></span><span class="ar"><span>FEE-si-ble</span></span><span class="n"><span>/ˈfiːzəbl/</span></span></div>
+    </div>
+
+    <div class="pbox warn">
+      <h4><span>这场会最容易踩的四个坑</span></h4>
+      <p class="sub"><span>记下来，听懂率会明显变高。</span></p>
+      <div class="prow"><span class="a"><span>coach = 车厢</span></span><span class="ar"><span>不是“教练”</span></span></div>
+      <div class="prow"><span class="a"><span>fare = 票价类型</span></span><span class="ar"><span>不是 fair / fear</span></span></div>
+      <div class="prow"><span class="a"><span>on time = 准点</span></span><span class="ar"><span>不是 in time</span></span></div>
+      <div class="prow"><span class="a"><span>schedule</span></span><span class="ar"><span>英 /ˈʃedjuːl/；美 /ˈskedʒuːl/</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 自测 ===== -->
+<section id="quiz">
+  <div class="sec-head">
+    <div class="sec-no">07</div>
+    <h2 class="sec-title">八道自测</h2>
+    <div class="sec-desc"><span>点选项即时判断，答错会解释</span></div>
+  </div>
+  <div class="quizbox">
+    <div class="qhead">
+      <div class="qscore"><span>已答对 <b id="score">0</b> / <span id="total">8</span></span></div>
+      <button class="ghost" id="reset"><span>重做</span></button>
+    </div>
+    <div id="quizlist"></div>
+  </div>
+</section>
+
+<!-- ===== 08 速查 ===== -->
+<section id="cheat">
+  <div class="sec-head">
+    <div class="sec-no">08</div>
+    <h2 class="sec-title">速查表 + 练习法</h2>
+    <div class="sec-desc"><span>打印出来贴在显示器边</span></div>
+  </div>
+
+  <div class="twocol">
+    <div class="panel">
+      <h3><span>词表速查</span></h3>
+      <table class="cheat">
+        <thead><tr><th><span>词</span></th><th><span>音标</span></th><th><span>中文</span></th></tr></thead>
+        <tbody id="cheatbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3><span>10 分钟练习法</span></h3>
+      <div class="plan">
+        <div class="pi"><div class="pn"><span>1</span></div><div class="pt"><span><b>先听后读（3 min）</b>：打开第 05 节的对话 02，只看英文，出声读一遍，遇到卡住的地方标记，再对照中文。</span></div></div>
+        <div class="pi"><div class="pn"><span>2</span></div><div class="pt"><span><b>换词造句（4 min）</b>：从第 04 节挑 5 句，把里面的名词换成你手上的项目。例：<i>The first one is a project from my side.</i> → 换成你自己的页面名。</span></div></div>
+        <div class="pi"><div class="pn"><span>3</span></div><div class="pt"><span><b>假装被问（3 min）</b>：用第 03 节的“救场三句”＋“I understand your point, but…”，自问自答各三遍，练到不用想。</span></div></div>
+        <div class="pi"><div class="pn"><span>4</span></div><div class="pt"><span><b>下次开会（1 个动作）</b>：只挑一件事——开场说一句 <i>Let me share my screen.</i> 或提问说一句 <i>Just to understand — you mean …?</i> 做到就算成功。</span></div></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:16px 0 0;border-top:1px dashed var(--line);padding-top:12px;"><span>基础弱的时候不要追求“说完整”，先把 <b>I think… / I would… / It depends…</b> 这三个开头练成条件反射。</span></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>素材来源：飞书智能纪要《Design Review for Dec Release 2026-11-27》同场逐字稿 · 共 79 分钟 · 例句按语义轻度修正语音识别错词。<br>页面内所有英文均出自该场会议，词汇释义与中文翻译为学习用途整理。</span>
+</footer>
+
+</main>
+
+<script>
+/* ====== 词汇数据 ====== */
+const VOCAB = [
+  /* 会议流程 */
+  {w:"design review", ipa:"/dɪˈzaɪn rɪˈvjuː/", zh:"设计评审会", g:"process", t:"01:17:55", ex:"That's all the projects for today's design review.", exzh:"今天设计评审的项目就这些。"},
+  {w:"presenter", ipa:"/prɪˈzentə/", zh:"分享人；汇报人", g:"process", t:"00:48:55", ex:"I'd like to hand it off to the next presenter.", exzh:"我把时间交给下一位分享人。"},
+  {w:"share my screen", ipa:"/ʃeə maɪ skriːn/", zh:"共享我的屏幕", g:"process", t:"00:02:31", ex:"Let me share my screen.", exzh:"我来共享一下屏幕。"},
+  {w:"scope", ipa:"/skəʊp/", zh:"范围；背景交代", g:"process", t:"00:27:00", ex:"I'd like to give you a little bit of scope about what we've been doing.", exzh:"我先简单交代一下我们最近在做什么。"},
+  {w:"feedback", ipa:"/ˈfiːdbæk/", zh:"反馈意见", g:"process", t:"00:42:04", ex:"Please share any feedback, any questions, anything.", exzh:"有任何反馈、问题、想法都可以说。"},
+  {w:"align", ipa:"/əˈlaɪn/", zh:"对齐；保持一致", g:"process", t:"00:39:46", ex:"From a styling perspective, we are also aligning with other platforms.", exzh:"视觉风格上我们也在和其他平台对齐。"},
+  {w:"stakeholder", ipa:"/ˈsteɪkhəʊldə/", zh:"相关方；干系人", g:"process", t:"00:48:36", ex:"I synced with other stakeholders, and it was a green light.", exzh:"我和其他相关方同步过，拿到了放行。"},
+  {w:"green light", ipa:"/ɡriːn laɪt/", zh:"绿灯；批准放行", g:"process", t:"00:48:36", ex:"It was a green light, then it goes into the next release.", exzh:"拿到放行，然后进入下一个版本。"},
+  {w:"hand off", ipa:"/hænd ɒf/", zh:"交接；转给下一位", g:"process", t:"00:48:55", ex:"I'd like to hand it off to the next presenter.", exzh:"我想把场子交给下一位分享人。"},
+  {w:"move on to", ipa:"/muːv ɒn tuː/", zh:"进入（下一部分）", g:"process", t:"00:06:33", ex:"OK, so let's move on to the next part.", exzh:"好，我们进入下一部分。"},
+
+  /* 视觉与界面 */
+  {w:"hierarchy", ipa:"/ˈhaɪərɑːrki/", zh:"层级；信息层级", g:"visual", t:"00:03:02", ex:"One part is about the hierarchy improvements.", exzh:"其中一部分是信息层级的优化。"},
+  {w:"cluttered", ipa:"/ˈklʌtəd/", zh:"杂乱的；东西堆得太满", g:"visual", t:"00:03:26", ex:"Right now, this page is kind of messy and cluttered.", exzh:"现在这个页面有点乱、堆得太满。"},
+  {w:"dense", ipa:"/dens/", zh:"密集的；信息密度高", g:"visual", t:"00:04:00", ex:"We want to make the page feel less dense.", exzh:"我们希望页面不要显得那么密。"},
+  {w:"banner", ipa:"/ˈbænə/", zh:"通栏；横幅区块", g:"visual", t:"00:03:26", ex:"The top banner is too heavy, and it grabs attention first.", exzh:"顶部 banner 太重，第一眼就把注意力抢走。"},
+  {w:"stand out", ipa:"/stænd aʊt/", zh:"突出；显眼", g:"visual", t:"00:04:44", ex:"The core journey part stands out more.", exzh:"核心行程部分更突出了。"},
+  {w:"fade out", ipa:"/feɪd aʊt/", zh:"弱化；淡出", g:"visual", t:"00:04:44", ex:"The other things just fade out.", exzh:"其他内容就弱化下去了。"},
+  {w:"contrast", ipa:"/ˈkɒntrɑːst/", zh:"对比", g:"visual", t:"00:04:44", ex:"We can see the before and after, like a contrast.", exzh:"可以看改前改后的对比。"},
+  {w:"prominent", ipa:"/ˈprɒmɪnənt/", zh:"醒目的；突出的", g:"visual", t:"00:11:18", ex:"We also make the actual time more prominent.", exzh:"我们也让实际时间更醒目。"},
+  {w:"low key", ipa:"/ləʊ kiː/", zh:"低调的；不抢眼的", g:"visual", t:"00:04:44", ex:"We just keep everything a little bit low key.", exzh:"我们让整体稍微低调一点。"},
+  {w:"alarming", ipa:"/əˈlɑːmɪŋ/", zh:"让人紧张、有警示感的", g:"visual", t:"00:04:44", ex:"Users might feel negative and too alarming.", exzh:"用户会觉得负面、太紧张。"},
+  {w:"visual level", ipa:"/ˈvɪʒuəl ˈlevl/", zh:"视觉层级", g:"visual", t:"00:04:00", ex:"I want to create clearer visual levels.", exzh:"我想建立更清晰的视觉层级。"},
+  {w:"layout", ipa:"/ˈleɪaʊt/", zh:"版式；布局", g:"visual", t:"00:04:44", ex:"We have another layout for the Italian train.", exzh:"意铁我们还有另一套版式。"},
+  {w:"consistency", ipa:"/kənˈsɪstənsi/", zh:"一致性", g:"visual", t:"00:07:33", ex:"Another problem is the inconsistent styling.", exzh:"另一个问题是样式不一致。"},
+  {w:"misleading", ipa:"/ˌmɪsˈliːdɪŋ/", zh:"误导的", g:"visual", t:"00:17:13", ex:"I think the way we put it back is a bit misleading.", exzh:"我觉得这样加回来有点误导。"},
+
+  /* 组件与交互 */
+  {w:"touch point", ipa:"/tʌtʃ pɔɪnt/", zh:"触点；用户接触到的页面环节", g:"ui", t:"00:08:09", ex:"We need to make sure every touch point has the time and the train status.", exzh:"要保证每个触点都有时间和车次状态。"},
+  {w:"prototype", ipa:"/ˈprəʊtətaɪp/", zh:"原型", g:"ui", t:"00:33:36", ex:"Before I dive into the screens, I'd like to share a prototype with you.", exzh:"在讲页面之前，我想先给大家看个原型。"},
+  {w:"flow", ipa:"/fləʊ/", zh:"流程；链路", g:"ui", t:"01:09:17", ex:"The flow is too long.", exzh:"这个流程太长了。"},
+  {w:"interaction", ipa:"/ˌɪntərˈækʃn/", zh:"交互", g:"ui", t:"01:12:27", ex:"That would be good to see some interaction, at least.", exzh:"至少能看到一些交互会更好。"},
+  {w:"sticky", ipa:"/ˈstɪki/", zh:"吸顶的；滚动时固定的", g:"ui", t:"00:39:17", ex:"I was exploring why we don't introduce a sticky right sidebar.", exzh:"我在想为什么不做个吸顶的右侧栏。"},
+  {w:"sidebar", ipa:"/ˈsaɪdbɑː/", zh:"侧边栏", g:"ui", t:"00:31:16", ex:"We're just providing this information on the right sidebar.", exzh:"我们只是在右侧栏提供这个信息。"},
+  {w:"tooltip", ipa:"/ˈtuːltɪp/", zh:"气泡提示", g:"ui", t:"00:42:04", ex:"I'm just showing the split-ticket tooltip here.", exzh:"这里我放的是 split ticket 的气泡提示。"},
+  {w:"bottom sheet", ipa:"/ˈbɒtəm ʃiːt/", zh:"底部弹层", g:"ui", t:"01:05:40", ex:"We can also show a bottom sheet with more information about that seat.", exzh:"还可以用底部弹层展示这个座位的更多信息。"},
+  {w:"anchor", ipa:"/ˈæŋkə/", zh:"锚点（点击跳转到页面位置）", g:"ui", t:"00:56:34", ex:"Is this a tab, or is this an anchor? If you click, it will scroll.", exzh:"这是 tab 还是锚点？点了会滚动过去吗？"},
+  {w:"greyed out", ipa:"/ɡreɪd aʊt/", zh:"置灰；不可选", g:"ui", t:"01:05:40", ex:"The ones that are not available are kind of greyed out.", exzh:"不可选的座位会置灰。"},
+  {w:"first fold", ipa:"/fɜːst fəʊld/", zh:"首屏（不滚动能看到的范围）", g:"ui", t:"00:58:36", ex:"What they would actually see in the first fold of the phone.", exzh:"他们在手机首屏实际能看到什么。"},
+  {w:"intermediate screen", ipa:"/ˌɪntəˈmiːdiət skriːn/", zh:"中间页；过渡页", g:"ui", t:"00:19:08", ex:"This is just an intermediate screen, right?", exzh:"这只是一个中间页吧？"},
+  {w:"coach", ipa:"/kəʊtʃ/", zh:"车厢（英式铁路用语）", g:"ui", t:"00:55:18", ex:"You have to scroll between the coaches.", exzh:"你得在车厢之间滚动。"},
+  {w:"fare", ipa:"/feə/", zh:"票价类型（如 Advance Single）", g:"ui", t:"00:31:16", ex:"Which fare — advance single, anytime single?", exzh:"哪种票——提前购单程，还是随时单程？"},
+  {w:"departure / arrival", ipa:"/dɪˈpɑːtʃə/ · /əˈraɪvl/", zh:"出发 / 到达", g:"ui", t:"00:13:33", ex:"It's delayed at departure, but then arrival is on time.", exzh:"出发晚点，但到达准点。"},
+  {w:"on time / delayed", ipa:"/ɒn taɪm/ · /dɪˈleɪd/", zh:"准点 / 晚点", g:"ui", t:"00:19:02", ex:"If the train is on time or not, we at least need to show the right time.", exzh:"不管车是否准点，至少要把时间显示对。"},
+  {w:"scheduled time", ipa:"/ˈʃedjuːld taɪm/", zh:"计划时间（原定时间）", g:"ui", t:"00:18:25", ex:"If there's a delay, the time shown here would still be the scheduled time.", exzh:"如果有延误，这里显示的仍然是计划时间。"},
+  {w:"seat map", ipa:"/siːt mæp/", zh:"座位图", g:"ui", t:"00:49:30", ex:"Today I want to share a redesign of our seat map.", exzh:"今天我想分享座位图的改版。"},
+  {w:"mental model", ipa:"/ˈmentl ˈmɒdl/", zh:"心智模型；用户的既有认知", g:"ui", t:"00:53:30", ex:"In general, mental model — we should be showing from left to right.", exzh:"按一般心智模型，应该从左到右展示。"},
+
+  /* 研究与数据 */
+  {w:"assumption", ipa:"/əˈsʌmpʃn/", zh:"假设", g:"research", t:"00:27:00", ex:"Our assumption was that split tickets would be known by most UK rail travelers.", exzh:"我们假设大部分英国铁路旅客都懂 split ticket。"},
+  {w:"validate", ipa:"/ˈvælɪdeɪt/", zh:"验证", g:"research", t:"00:36:34", ex:"It validated my assumption about this.", exzh:"这验证了我在这件事上的假设。"},
+  {w:"findings", ipa:"/ˈfaɪndɪŋz/", zh:"研究结论；发现", g:"research", t:"00:34:37", ex:"I can share the findings of this long-distance journey research.", exzh:"我可以分享这次长途出行研究的结论。"},
+  {w:"user profile", ipa:"/ˈjuːzə ˈprəʊfaɪl/", zh:"用户画像", g:"research", t:"00:42:56", ex:"Can you share what the user profile was for the interviews?", exzh:"能说一下访谈对象是什么用户画像吗？"},
+  {w:"pain point", ipa:"/peɪn pɔɪnt/", zh:"痛点", g:"research", t:"00:34:15", ex:"Just for them to hear a few of their pain points.", exzh:"让大家听听用户的一些痛点。"},
+  {w:"benchmark", ipa:"/ˈbentʃmɑːk/", zh:"对标；横向比较", g:"research", t:"01:05:40", ex:"If you benchmark with some flight competitors…", exzh:"如果你对标一些机票竞品……"},
+  {w:"competitor", ipa:"/kəmˈpetɪtə/", zh:"竞品；竞争对手", g:"research", t:"01:17:32", ex:"He did a lot of competitor analysis.", exzh:"他做了很多竞品分析。"},
+  {w:"offsite", ipa:"/ˌɒfˈsaɪt/", zh:"异地工作会；线下集中讨论", g:"research", t:"00:27:00", ex:"It was a decision we landed on during our last offsite in the UK.", exzh:"这是上次英国线下会定下来的。"},
+
+  /* 态度与评价 */
+  {w:"tricky question", ipa:"/ˈtrɪki ˈkwestʃən/", zh:"棘手的问题", g:"talk", t:"00:13:48", ex:"I think that's a tricky question.", exzh:"我觉得这个问题挺棘手的。"},
+  {w:"make sense", ipa:"/meɪk sens/", zh:"说得通；有道理", g:"talk", t:"00:15:28", ex:"I think that makes sense — this confusion.", exzh:"我觉得你说的有道理，这个困惑确实存在。"},
+  {w:"completely agree", ipa:"/kəmˈpliːtli əˈɡriː/", zh:"完全同意", g:"talk", t:"00:16:49", ex:"I completely agree, 100 percent.", exzh:"我百分之百同意。"},
+  {w:"personally", ipa:"/ˈpɜːsənəli/", zh:"个人而言", g:"talk", t:"01:00:05", ex:"Personally, I would prefer the second one.", exzh:"个人而言我更倾向第二个。"},
+  {w:"feasible", ipa:"/ˈfiːzəbl/", zh:"可行的", g:"talk", t:"01:08:28", ex:"Not sure how feasible that will be.", exzh:"不确定这个可行性如何。"},
+  {w:"to be honest", ipa:"/tə biː ˈɒnɪst/", zh:"说实话", g:"talk", t:"00:49:30", ex:"Honestly, if we hand our users this map, I think they will get lost.", exzh:"说实话，把这个图交给用户，我觉得他们会迷路。"},
+  {w:"long story short", ipa:"/lɒŋ ˈstɔːri ʃɔːt/", zh:"长话短说", g:"talk", t:"00:33:12", ex:"Long story short, it was kind of a self-initiated project.", exzh:"长话短说，这算是我自己发起的项目。"},
+  {w:"it depends", ipa:"/ɪt dɪˈpendz/", zh:"看情况；取决于", g:"talk", t:"00:13:48", ex:"It depends on how we define this status.", exzh:"取决于我们怎么定义这个状态。"}
+];
+
+const GN = {process:"会议流程", visual:"视觉与界面", ui:"组件与交互", research:"研究与数据", talk:"态度与评价"};
+
+const grid = document.getElementById('vgrid');
+const countEl = document.getElementById('vcount');
+
+function renderVocab(){
+  grid.innerHTML = VOCAB.map(function(v){
+    return '<article class="vcard" data-g="'+v.g+'">'
+      + '<div class="vtop"><span class="vw">'+v.w+'</span><span class="vipa">'+v.ipa+'</span></div>'
+      + '<div class="vzh"><span>'+v.zh+'</span></div>'
+      + '<p class="vex"><span>'+v.ex+'</span></p>'
+      + '<p class="vexzh"><span>'+v.exzh+'</span></p>'
+      + '<div class="vfoot"><span class="vg">'+GN[v.g]+'</span><span class="vtime">'+v.t+'</span></div>'
+      + '</article>';
+  }).join('');
+  countEl.textContent = VOCAB.length;
+}
+
+/* 速查表 */
+const cb = document.getElementById('cheatbody');
+cb.innerHTML = VOCAB.map(function(v){
+  return '<tr><td><span class="w">'+v.w+'</span></td><td><span class="i">'+v.ipa+'</span></td><td><span class="z">'+v.zh+'</span></td></tr>';
+}).join('');
+
+renderVocab();
+
+/* ====== 筛选 + 搜索 ====== */
+let curG = 'all';
+const chips = Array.prototype.slice.call(document.querySelectorAll('.fbtn'));
+const searchEl = document.getElementById('vsearch');
+
+function applyFilter(){
+  const q = searchEl.value.trim().toLowerCase();
+  const cards = Array.prototype.slice.call(grid.children);
+  let shown = 0;
+  cards.forEach(function(c){
+    const okG = (curG === 'all' || c.getAttribute('data-g') === curG);
+    const okQ = !q || c.textContent.toLowerCase().indexOf(q) > -1;
+    const ok = okG && okQ;
+    c.style.display = ok ? '' : 'none';
+    if(ok) shown++;
+  });
+  countEl.textContent = shown;
+}
+
+chips.forEach(function(b){
+  b.addEventListener('click', function(){
+    chips.forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    curG = b.getAttribute('data-g');
+    applyFilter();
+  });
+});
+searchEl.addEventListener('input', applyFilter);
+
+/* ====== 遮住中文 ====== */
+const hideBtn = document.getElementById('hideZh');
+hideBtn.addEventListener('click', function(){
+  document.body.classList.toggle('hidezh');
+  hideBtn.classList.toggle('on');
+  hideBtn.querySelector('span').textContent = document.body.classList.contains('hidezh') ? '显示中文' : '遮住中文自测';
+});
+grid.addEventListener('click', function(e){
+  const c = e.target.closest('.vcard');
+  if(c && document.body.classList.contains('hidezh')) c.classList.toggle('revealed');
+});
+
+/* ====== 测验 ====== */
+const QUIZ = [
+  {q:"“The top banner is too heavy.” 这里的 heavy 指什么？", hint:"00:03:26 · 讲 live tracker 的问题",
+   opts:["物理重量很大","视觉上太抢眼、太压人","加载很慢","内容太多读不完"], a:1,
+   why:"讲视觉时 heavy 常指“太重、太压”，即视觉重量过大，把注意力都抢走了。"},
+  {q:"“Can you share what the user profile was for the interviews?” 对方在问什么？", hint:"00:42:56 · KASHIF 提问",
+   opts:["访谈用的是什么软件","访谈对象的用户画像","访谈一共做了几场","访谈记录放在哪"], a:1,
+   why:"user profile = 用户画像。注意 profile 不是“个人主页”。"},
+  {q:"“The ones that are not available are greyed out.” 是什么意思？", hint:"01:05:40 · 座位图讨论",
+   opts:["不可选的座位会置灰","不可选的座位会隐藏","不可选的座位会标红","不可选的座位会放大"], a:0,
+   why:"grey out 是 UI 通用说法：置灰表示不可操作；同义还有 disabled / inactive。"},
+  {q:"同事的方案你觉得有问题，最自然又不失礼貌的开场是？", hint:"参考第 04 节「委婉质疑」",
+   opts:["No, that's wrong.","I completely agree, but my point is…","You didn't understand.","This makes no sense."], a:1,
+   why:"先认可再转折，是这场会里反复出现的软否定结构，后面接你的真实观点。"},
+  {q:"“This is just an intermediate screen.” 说的是哪种页面？", hint:"00:19:08 · Samuel",
+   opts:["首页","中间页 / 过渡页","报错页","落地页"], a:1,
+   why:"intermediate = 中间的。评审里常用来解释“这步不需要放太多信息”。"},
+  {q:"填空：“Does anyone have any questions or anything to ______ about this part?”", hint:"00:06:11 · 邀请反馈",
+   opts:["discuss","discussing","discussion","discussed"], a:0,
+   why:"anything to + 动词原形，to discuss 才是正确搭配。"},
+  {q:"在英国铁路语境里，coach 指？", hint:"00:55:18 · 座位图讨论",
+   opts:["教练","长途大巴","车厢","售票员"], a:2,
+   why:"英式铁路里 coach = 车厢，这是最容易听岔的词之一，也指长途客车。"},
+  {q:"“I'd like to ______ the next presenter.” 该填？", hint:"00:48:55 · 交接",
+   opts:["hand it off to","hand off it","hand to it off","handing off"], a:0,
+   why:"hand off 是动词短语，代词 it 要放中间：hand it off to someone。"}
+];
+
+const quizList = document.getElementById('quizlist');
+const scoreEl = document.getElementById('score');
+document.getElementById('total').textContent = QUIZ.length;
+let answered = {};
+
+function renderQuiz(){
+  quizList.innerHTML = QUIZ.map(function(item, i){
+    const opts = item.opts.map(function(o, j){
+      return '<button class="opt" data-q="'+i+'" data-o="'+j+'"><span>'+o+'</span></button>';
+    }).join('');
+    return '<div class="qitem">'
+      + '<p class="qtext"><span>'+(i+1)+'. '+item.q+'</span><span>'+item.hint+'</span></p>'
+      + '<div class="opts">'+opts+'</div>'
+      + '<p class="qwhy" id="why-'+i+'"><span>'+item.why+'</span></p>'
+      + '</div>';
+  }).join('');
+}
+renderQuiz();
+
+quizList.addEventListener('click', function(e){
+  const btn = e.target.closest('.opt');
+  if(!btn) return;
+  const qi = +btn.getAttribute('data-q');
+  const oi = +btn.getAttribute('data-o');
+  if(answered[qi] !== undefined) return;
+  const item = QUIZ[qi];
+  const wrap = btn.parentNode;
+  const btns = Array.prototype.slice.call(wrap.children);
+  btns[item.a].classList.add('right');
+  if(oi !== item.a) btn.classList.add('wrong');
+  answered[qi] = (oi === item.a);
+  document.getElementById('why-'+qi).classList.add('show');
+  const right = Object.keys(answered).filter(function(k){ return answered[k]; }).length;
+  scoreEl.textContent = right;
+});
+
+document.getElementById('reset').addEventListener('click', function(){
+  answered = {};
+  scoreEl.textContent = '0';
+  renderQuiz();
+});
+
+/* ====== 导航高亮 ====== */
+const links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+const secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+function onScroll(){
+  let idx = 0;
+  const y = window.scrollY + 120;
+  secs.forEach(function(s, i){ if(s && s.offsetTop <= y) idx = i; });
+  links.forEach(function(a, i){ a.classList.toggle('on', i === idx); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+</body>
+</html>

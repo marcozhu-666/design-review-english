@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Review English</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#EAEEE7;
+    --surface:#FBFCF7;
+    --surface-2:#F2F5EE;
+    --ink:#16211C;
+    --muted:#5A6A61;
+    --rule:#C9D2C7;
+    --rule-soft:#DDE4D9;
+    --pine:#14483A;
+    --pine-2:#2C6B57;
+    --marker:#F3DE5E;
+    --marker-soft:rgba(243,222,94,.45);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","SimSun",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    overflow:hidden;
+  }
+
+  .layout{display:flex;height:100vh}
+
+  /* Sidebar */
+  .sidebar{
+    width:260px;flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--rule);
+    display:flex;flex-direction:column;
+    padding:24px 0;
+  }
+  .sidebar-header{
+    padding:0 20px 20px;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .sidebar-title{
+    font-family:var(--serif);
+    font-size:20px;
+    font-weight:500;
+    color:var(--pine);
+    line-height:1.3;
+  }
+  .sidebar-sub{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:6px;
+    letter-spacing:.02em;
+  }
+
+  .menu{
+    flex:1;
+    padding:16px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    overflow-y:auto;
+  }
+  .menu-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border-radius:8px;
+    text-decoration:none;
+    color:var(--ink);
+    font-size:14px;
+    transition:all .15s ease;
+    border:1px solid transparent;
+    cursor:pointer;
+  }
+  .menu-item:hover{
+    background:var(--surface-2);
+    border-color:var(--rule);
+  }
+  .menu-item.active{
+    background:var(--pine);
+    color:#EAF1EC;
+    border-color:var(--pine);
+  }
+  .menu-item.active .menu-num{
+    background:rgba(255,255,255,.15);
+    color:#CBDCD2;
+  }
+  .menu-num{
+    width:28px;height:28px;
+    border-radius:6px;
+    background:var(--surface-2);
+    color:var(--pine);
+    font-size:12px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .menu-text{
+    flex:1;
+    line-height:1.4;
+  }
+  .menu-en{
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:2px;
+    font-style:italic;
+  }
+  .menu-item.active .menu-en{
+    color:#CBDCD2;
+  }
+
+  .sidebar-footer{
+    padding:16px 20px 0;
+    border-top:1px solid var(--rule-soft);
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  /* Main content */
+  .main{
+    flex:1;
+    overflow:hidden;
+    position:relative;
+  }
+  .frame-container{
+    width:100%;
+    height:100%;
+    position:relative;
+  }
+  iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    position:absolute;
+    top:0;left:0;
+    opacity:0;
+    transition:opacity .2s ease;
+    pointer-events:none;
+  }
+  iframe.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* Mobile toggle */
+  .mobile-toggle{
+    display:none;
+    position:fixed;
+    top:12px;left:12px;
+    z-index:100;
+    width:40px;height:40px;
+    border-radius:8px;
+    background:var(--pine);
+    color:#EAF1EC;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+    align-items:center;
+    justify-content:center;
+  }
+
+  @media (max-width:768px){
+    .sidebar{
+      position:fixed;
+      left:-280px;
+      top:0;bottom:0;
+      z-index:90;
+      transition:left .25s ease;
+      box-shadow:4px 0 20px rgba(0,0,0,.1);
+    }
+    .sidebar.open{left:0}
+    .mobile-toggle{display:flex}
+    .main{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" id="mobileToggle">☰</button>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Design Review English</div>
+      <div class="sidebar-sub">UI 评审英语学习手册</div>
+    </div>
+
+    <nav class="menu">
+      <a class="menu-item active" data-page="14days">
+        <span class="menu-num">14</span>
+        <span class="menu-text">
+          14 天实战手册
+          <span class="menu-en">14-Day Sprint</span>
+        </span>
+      </a>
+      <a class="menu-item" data-page="dec">
+        <span class="menu-num">12</span>
+        <span class="menu-text">
+          12 月评审专场
+          <span class="menu-en">Dec Release Review</span>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      素材来源：飞书智能纪要<br>
+      Design Review for Nov & Dec Release
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="frame-container">
+      <iframe src="design-review-english-14days.html" class="active" id="frame-14days" title="14 天实战手册"></iframe>
+      <iframe src="dec-release.html" id="frame-dec" title="12 月评审专场"></iframe>
+    </div>
+  </main>
+</div>
+
+<script>
+  const menuItems = document.querySelectorAll('.menu-item');
+  const frames = {
+    '14days': document.getElementById('frame-14days'),
+    'dec': document.getElementById('frame-dec')
+  };
+
+  menuItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const page = item.dataset.page;
+
+      // Update menu
+      menuItems.forEach(m => m.classList.remove('active'));
+      item.classList.add('active');
+
+      // Update frames
+      Object.values(frames).forEach(f => f.classList.remove('active'));
+      frames[page].classList.add('active');
+
+      // Close mobile sidebar
+      document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+
+  // Mobile toggle
+  document.getElementById('mobileToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // Close sidebar on mobile when clicking outside
+  document.addEventListener('click', (e) => {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('mobileToggle');
+    if (window.innerWidth <= 768 &&
+        !sidebar.contains(e.target) &&
+        !toggle.contains(e.target) &&
+        sidebar.classList.contains('open')) {
+      sidebar.classList.remove('open');
+    }
+  });
+</script>
+
+</body>
+</html>

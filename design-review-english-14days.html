@@ -173,6 +173,25 @@
   .answer em{font-style:normal;color:var(--pine-2)}
   .answer u{text-decoration-color:var(--marker);text-decoration-thickness:6px;text-underline-offset:-3px}
 
+  /* tts button */
+  .tts-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;margin-left:8px;padding:0;
+    background:var(--pine);color:#EAF1EC;border:none;border-radius:50%;
+    cursor:pointer;font-size:10px;line-height:1;
+    vertical-align:middle;transition:background .15s,transform .15s;
+    flex-shrink:0;
+  }
+  .tts-btn:hover{background:var(--pine-2);transform:scale(1.1)}
+  .tts-btn:active{transform:scale(.95)}
+  .tts-btn.speaking{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .tts-btn .icon-play{display:inline}
+  .tts-btn .icon-stop{display:none}
+  .tts-btn.speaking .icon-play{display:none}
+  .tts-btn.speaking .icon-stop{display:inline}
+  .ph__en .tts-btn{width:20px;height:20px;font-size:9px;margin-left:6px}
+
   /* quiz */
   .quiz{list-style:none;margin:0;padding:0;counter-reset:q}
   .quiz > li{counter-increment:q;border-top:1px solid var(--rule-soft);padding:13px 0}
@@ -772,7 +791,7 @@ const DAYS = [
 
     const vocab = d.vocab.map(v => `
       <div class="ph">
-        <div class="ph__en">${v.en}</div>
+        <div class="ph__en">${v.en}<button class="tts-btn" data-text="${v.en.replace(/"/g, '&quot;')}" title="播放发音"><span class="icon-play">▶</span><span class="icon-stop">■</span></button></div>
         <div class="ph__zh">${v.zh}</div>
         <p class="ph__body">${v.note}</p>
         ${v.alt ? '<p class="ph__alt">' + v.alt + '</p>' : ''}
@@ -805,7 +824,7 @@ const DAYS = [
 
       <section class="sec">
         <h3 class="sec__label">精读 · 10 分钟</h3>
-        <blockquote class="src">${d.para.en}</blockquote>
+        <blockquote class="src">${d.para.en}<button class="tts-btn" data-text="${d.para.en.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}" title="播放发音"><span class="icon-play">▶</span><span class="icon-stop">■</span></button></blockquote>
         <p class="trans">${d.para.zh}</p>
         <ul class="notes">${notes}</ul>
       </section>
@@ -814,7 +833,7 @@ const DAYS = [
         <h3 class="sec__label">开口说 · 3 分钟</h3>
         <div class="speak-box">
           <p class="speak-box__q">${d.speak.q}</p>
-          <details><summary>参考说法</summary><div class="answer">${d.speak.model}</div></details>
+          <details><summary>参考说法</summary><div class="answer">${d.speak.model}<button class="tts-btn" data-text="${d.speak.model.replace(/"/g, '&quot;')}" title="播放发音"><span class="icon-play">▶</span><span class="icon-stop">■</span></button></div></details>
         </div>
       </section>
 
@@ -896,9 +915,70 @@ const DAYS = [
       ${APP.map(b => `
         <div class="app-block">
           <h3>${b.h}</h3>
-          <ol>${b.items.map(it => `<li><span class="en">${it[0]}</span><br><span class="zh">${it[1]}</span></li>`).join('')}</ol>
+          <ol>${b.items.map(it => `<li><span class="en">${it[0]}${it[0] && /^[A-Za-z]/.test(it[0]) ? '<button class="tts-btn" data-text="' + it[0].replace(/"/g, '&quot;') + '" title="播放发音"><span class="icon-play">▶</span><span class="icon-stop">■</span></button>' : ''}</span><br><span class="zh">${it[1]}</span></li>`).join('')}</ol>
         </div>`).join('')}
     </div>`;
+
+  // TTS
+  let currentUtterance = null;
+  let currentBtn = null;
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.tts-btn');
+    if (!btn) return;
+
+    // If clicking the same button that's playing, stop it
+    if (btn === currentBtn && btn.classList.contains('speaking')) {
+      speechSynthesis.cancel();
+      btn.classList.remove('speaking');
+      currentUtterance = null;
+      currentBtn = null;
+      return;
+    }
+
+    // Stop current
+    if (currentUtterance) {
+      speechSynthesis.cancel();
+      if (currentBtn) currentBtn.classList.remove('speaking');
+    }
+
+    const text = btn.dataset.text;
+    if (!text) return;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-GB';
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+
+    // Try to use a British voice if available
+    const voices = speechSynthesis.getVoices();
+    const ukVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'));
+    if (ukVoice) utterance.voice = ukVoice;
+
+    btn.classList.add('speaking');
+    utterance.onend = () => {
+      btn.classList.remove('speaking');
+      if (currentBtn === btn) {
+        currentUtterance = null;
+        currentBtn = null;
+      }
+    };
+    utterance.onerror = () => {
+      btn.classList.remove('speaking');
+      if (currentBtn === btn) {
+        currentUtterance = null;
+        currentBtn = null;
+      }
+    };
+
+    currentUtterance = utterance;
+    currentBtn = btn;
+    speechSynthesis.speak(utterance);
+  });
+
+  // Load voices (some browsers need this)
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = () => {};
+  }
 })();
 </script>
 </body>

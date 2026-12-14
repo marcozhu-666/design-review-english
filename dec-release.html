@@ -169,6 +169,25 @@
   body.hidezh .vcard:hover .vzh, body.hidezh .vcard:hover .vexzh,
   body.hidezh .vcard.revealed .vzh, body.hidezh .vcard.revealed .vexzh{filter:none;}
 
+  /* tts button */
+  .tts-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;margin-left:8px;padding:0;
+    background:var(--pine);color:#EAF1EC;border:none;border-radius:50%;
+    cursor:pointer;font-size:10px;line-height:1;
+    vertical-align:middle;transition:background .15s,transform .15s;
+    flex-shrink:0;
+  }
+  .tts-btn:hover{background:var(--pine-2);transform:scale(1.1)}
+  .tts-btn:active{transform:scale(.95)}
+  .tts-btn.speaking{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .vw .tts-btn{width:20px;height:20px;font-size:9px;margin-left:6px}
+  .tts-btn .icon-play{display:inline}
+  .tts-btn .icon-stop{display:none}
+  .tts-btn.speaking .icon-play{display:none}
+  .tts-btn.speaking .icon-stop{display:inline}
+
   /* ===== 句型 ===== */
   .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
   .pgroup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
@@ -886,7 +905,7 @@ const countEl = document.getElementById('vcount');
 function renderVocab(){
   grid.innerHTML = VOCAB.map(function(v){
     return '<article class="vcard" data-g="'+v.g+'">'
-      + '<div class="vtop"><span class="vw">'+v.w+'</span><span class="vipa">'+v.ipa+'</span></div>'
+      + '<div class="vtop"><span class="vw">'+v.w+'<button class="tts-btn" data-text="'+v.w.replace(/"/g, '&quot;')+'" title="播放发音"><span class="icon-play">▶</span><span class="icon-stop">■</span></button></span><span class="vipa">'+v.ipa+'</span></div>'
       + '<div class="vzh"><span>'+v.zh+'</span></div>'
       + '<p class="vex"><span>'+v.ex+'</span></p>'
       + '<p class="vexzh"><span>'+v.exzh+'</span></p>'
@@ -1026,6 +1045,78 @@ function onScroll(){
 }
 window.addEventListener('scroll', onScroll, {passive:true});
 onScroll();
+
+/* ====== Auto-add TTS to patterns & dialogues ====== */
+document.querySelectorAll('.pen, .den').forEach(function(el){
+  const text = el.textContent.trim();
+  if (text && /^[A-Za-z]/.test(text)) {
+    const btn = document.createElement('button');
+    btn.className = 'tts-btn';
+    btn.setAttribute('data-text', text.replace(/"/g, '&quot;'));
+    btn.title = '播放发音';
+    btn.innerHTML = '<span class="icon-play">▶</span><span class="icon-stop">■</span>';
+    el.appendChild(btn);
+  }
+});
+
+/* ====== TTS ====== */
+let currentUtterance = null;
+let currentBtn = null;
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.tts-btn');
+  if (!btn) return;
+
+  // If clicking the same button that's playing, stop it
+  if (btn === currentBtn && btn.classList.contains('speaking')) {
+    speechSynthesis.cancel();
+    btn.classList.remove('speaking');
+    currentUtterance = null;
+    currentBtn = null;
+    return;
+  }
+
+  // Stop current
+  if (currentUtterance) {
+    speechSynthesis.cancel();
+    if (currentBtn) currentBtn.classList.remove('speaking');
+  }
+
+  const text = btn.dataset.text;
+  if (!text) return;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-GB';
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+
+  const voices = speechSynthesis.getVoices();
+  const ukVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'));
+  if (ukVoice) utterance.voice = ukVoice;
+
+  btn.classList.add('speaking');
+  utterance.onend = () => {
+    btn.classList.remove('speaking');
+    if (currentBtn === btn) {
+      currentUtterance = null;
+      currentBtn = null;
+    }
+  };
+  utterance.onerror = () => {
+    btn.classList.remove('speaking');
+    if (currentBtn === btn) {
+      currentUtterance = null;
+      currentBtn = null;
+    }
+  };
+
+  currentUtterance = utterance;
+  currentBtn = btn;
+  speechSynthesis.speak(utterance);
+});
+
+if (speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
 </script>
 </body>
 </html>
